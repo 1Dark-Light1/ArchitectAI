@@ -43,7 +43,7 @@
     </a>
     <nav class="main-nav" aria-label="Main navigation">
       <a class="nav-link active" href="#home"><svg><use href="#i-home"/></svg><span>Home</span></a>
-      <a class="nav-link" href="#projects"><svg><use href="#i-folder"/></svg><span>Projects</span></a>
+      <a class="nav-link" href="projects.html"><svg><use href="#i-folder"/></svg><span>Projects</span></a>
       <a class="nav-link" href="#knowledge"><svg><use href="#i-database"/></svg><span>Knowledge Base</span></a>
       <a class="nav-link" href="#settings"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
     </nav>
@@ -70,9 +70,46 @@
       <div class="topbar-actions">
         <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode"><svg><use href="#i-sun"/></svg></button>
         <button class="icon-button notification-button" type="button" aria-label="Notifications"><svg><use href="#i-bell"/></svg></button>
-        <button class="top-avatar" type="button" aria-label="Account"><img src="../photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></button>
+        <button class="top-avatar open-profile" type="button" aria-label="Account"><img src="../photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></button>
       </div>
     </header>
+
+    <section class="profile-panel" id="profile-panel" aria-label="User profile" aria-hidden="true">
+      <button class="profile-backdrop" type="button" aria-label="Close profile"></button>
+      <aside class="profile-drawer" role="dialog" aria-modal="true" aria-labelledby="profile-name">
+        <div class="profile-drawer-header">
+          <button class="profile-close" type="button" aria-label="Close profile">×</button>
+        </div>
+        <div class="profile-identity">
+          <div class="profile-avatar"><img src="../photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></div>
+          <div>
+            <h2 id="profile-name">Artem Knysh</h2>
+            <p>artem@example.com</p>
+            <span>Personal account</span>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div><strong>12</strong><span>Projects</span></div>
+          <div><strong>4</strong><span>In progress</span></div>
+          <div><strong>8</strong><span>Completed</span></div>
+        </div>
+        <nav class="profile-menu" aria-label="Profile sections">
+          <button type="button" class="profile-menu-item active"><svg><use href="#i-home"/></svg><span><strong>Overview</strong><small>Account summary</small></span></button>
+          <button type="button" class="profile-menu-item"><svg><use href="#i-folder"/></svg><span><strong>My projects</strong><small>View and manage projects</small></span></button>
+          <button type="button" class="profile-menu-item"><svg><use href="#i-settings"/></svg><span><strong>Account settings</strong><small>Password and preferences</small></span></button>
+          <button type="button" class="profile-menu-item"><svg><use href="#i-bell"/></svg><span><strong>Notifications</strong><small>Alerts and activity</small></span></button>
+        </nav>
+        <div class="profile-details">
+          <h3>Account details</h3>
+          <dl>
+            <div><dt>Role</dt><dd>Software Architect</dd></div>
+            <div><dt>Member since</dt><dd>January 2026</dd></div>
+            <div><dt>Plan</dt><dd>Professional</dd></div>
+          </dl>
+        </div>
+        <button class="profile-logout" type="button"><svg><use href="#i-arrow"/></svg>Sign out</button>
+      </aside>
+    </section>
 
     <div class="page-content">
       <section class="hero" aria-labelledby="hero-title">
@@ -166,4 +203,5 @@
   </main>
   <script src="app.js"></script>
 </body>
+  <script src="profile.js"></script>
 </html>

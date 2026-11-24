@@ -62,6 +62,7 @@ document.querySelector(".mobile-menu").addEventListener("click", () => {
 
 document.querySelectorAll(".nav-link").forEach((link) => {
   link.addEventListener("click", (event) => {
+    if (link.getAttribute("href") === "projects.html") return;
     event.preventDefault();
     document.querySelector(".nav-link.active")?.classList.remove("active");
     link.classList.add("active");
