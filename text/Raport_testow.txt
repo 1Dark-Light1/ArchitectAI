@@ -1,0 +1,233 @@
+RAPORT Z TESTOWANIA ARCHITECTAI
+
+Projekt: prototyp aplikacji ArchitectAI oraz porownanie trzech wariantow kodu testowego
+Data: 10.11.2026
+
+Wazne: porownywane sa skrypty test_model.py, test_model2.py i test_model3.py,
+a nie rozne modele jezykowe. Wszystkie trzy skrypty wyslaly zapytania do tego
+samego lokalnego modelu Qwen/Qwen2.5-3B-Instruct-AWQ. Test_bomb.py nie byl
+uruchamiany, poniewaz nie dotyczy bezpiecznego scenariusza projektowania sklepu.
+
+
+1. CEL TESTOWANIA
+
+Celem bylo sprawdzenie:
+- czy interfejs prototypu dziala na ekranach o roznych rozmiarach;
+- czy kazdy wariant skryptu potrafi wyslac opis sklepu odziezowego do modelu;
+- jak roznia sie wyniki jednego zapytania, rozbudowanego benchmarku i procesu
+  Planner-Reviewer-Final;
+- ile czasu i tokenow wymaga kazdy wariant;
+- czy wyniki sa kompletne, spojne z wymaganiami i praktycznie uzyteczne.
+
+Ocena tresci odpowiedzi jest reczna i orientacyjna. Odpowiedzi modelu nie sa
+produkcyjnym projektem ani gwarancja poprawnosci technicznej.
+
+
+2. ZAKRES BADAN
+
+Interfejs:
+- strona glowna, nawigacja, formularz projektu, licznik znakow, tagi;
+- menu mobilne i zmiana motywu;
+- responsywnosc dla szerokosci 360, 390, 768, 900, 1024, 1440 i 1920 px.
+
+Warianty kodu:
+- backend/test_model.py - jedno krotkie zapytanie architektoniczne;
+- backend/test_model2.py - jedno rozbudowane zapytanie i pomiar benchmarkowy;
+- backend/test_model3.py - trzy zapytania: Planner, Reviewer i Final Assistant.
+
+Kazdy skrypt uruchomiono bez zmiany jego kodu. Czas i tokeny wszystkich
+odpowiedzi zmierzono zewnetrznie. Warianty uzywaja roznych promptow i limitow,
+dlatego ich wyniki nie sa idealnie rownym benchmarkiem jakosci.
+
+Poza zakresem: rzeczywiste platnosci Stripe, produkcyjna baza danych,
+uwierzytelnianie aplikacji, wdrozenie oraz podlaczenie formularza strony do AI.
+
+
+3. METODY TESTOWANIA
+
+- Testy interfejsu w przegladarce: wpisywanie tekstu i klikanie kontrolek.
+- Test responsywnosci: zmiana viewportu i kontrola poziomego przewijania.
+- Test integracyjny: bezposrednie uruchomienie skryptow przeciwko lokalnemu API.
+- Pomiar czasu kazdego wywolania oraz czasu calego procesu.
+- Pomiar tokenow wejscia i wyjscia na podstawie odpowiedzi API.
+- Reczna analiza wynikow pod katem wymagan, spojnosci stosu, bezpieczenstwa,
+  nadmiarowych technologii i ukonczenia odpowiedzi.
+
+
+4. SCENARIUSZE TESTOWE
+
+ID   Scenariusz                                Oczekiwany rezultat
+T1   Otwarcie strony                           Widoczny interfejs ArchitectAI
+T2   Zmiana szerokosci ekranu                  Uklad dopasowuje sie bez poziomego
+                                               przewijania
+T3   Wpisanie opisu                            Licznik znakow aktualizuje sie
+T4   Klikniecie tagu                            Tag zmienia stan zaznaczenia
+T5   Wyslanie formularza                       Widoczny komunikat statusu
+T6   Uruchomienie test_model.py                Jedna odpowiedz modelu
+T7   Uruchomienie test_model2.py               Jedna odpowiedz i benchmark
+T8   Uruchomienie test_model3.py               Planner, Reviewer, Final
+T9   Pomiar tokenow i czasu                     Metryki zgodne z API
+T10  Kontrola limitu generowania               Wykrycie odpowiedzi zakonczonej
+                                               reason=length
+T11  Analiza merytoryczna                       Wskazanie brakow i sprzecznosci
+
+
+5. WYNIKI TESTOW
+
+5.1. Testy aplikacji
+
+Test / obszar                         Wynik
+Strona glowna i nawigacja              PASS
+Licznik znakow i tagi                   PASS
+Wyslanie formularza i status            PASS
+Menu mobilne i zmiana motywu            PASS
+Wyszukiwanie                            PASS
+Viewporty 360-1920 px                   PASS, brak poziomego overflow
+Integracja formularza UI z modelem      NIE PODLACZONA
+Produkcyjne platnosci, auth i baza      NIE TESTOWANO
+
+5.2. Porownanie uruchomionych skryptow
+
+Skrypt             Zapytania   Czas procesu   Czas API   Wejscie   Wyjscie   Razem
+test_model.py      1           14.11 s        13.49 s    228       971       1,199
+test_model2.py     1           23.17 s        22.94 s    714       1,673     2,387
+test_model3.py     3           20.65 s        20.41 s    2,265     1,453     3,718
+
+Finish reason:
+- test_model.py: stop;
+- test_model2.py: stop;
+- test_model3.py: length dla Planner i Reviewer (oba osiagnely limit 450 tokenow),
+  stop dla odpowiedzi koncowej.
+
+Tokeny „Razem” to suma wejscia i wyjscia wszystkich zapytan danego uruchomienia.
+W test_model3.py suma obejmuje trzy osobne wywolania, nie jedno. Czas procesu
+obejmuje uruchomienie Pythona i wypisanie wyniku; czas API to suma czasu
+wywolan modelu.
+
+To nie jest bezposredni ranking wydajnosci: test_model.py ma krotszy opis i
+prostsze zadanie, test_model2.py zadaje 13 sekcji odpowiedzi, a test_model3.py
+wykonuje trzy etapy z innymi limitami. Wszystkie pomiary pochodza z pojedynczego
+uruchomienia kazdego wariantu.
+
+5.3. Jakosc wygenerowanych odpowiedzi
+
+test_model.py
+- Plusy: daje szybki, czytelny szkic; proponuje podstawowe czesci stosu,
+  architektury i struktury repozytorium.
+- Minusy: stos jest powtarzany i niespojny (React oraz Next.js przedstawione jako
+  oddzielne rozwiazania frontendowe; MongoDB powtorzone w kilku sekcjach).
+  Pojawia sie nieuzasadnione GraphQL mimo zakazu w promptcie bez konkretnej
+  potrzeby. Szacunek „8 miesiecy” nie ma uzasadnienia.
+- Ocena: najlepszy do szybkiego szkicu, niewystarczajacy jako gotowa rekomendacja.
+
+test_model2.py
+- Plusy: najbardziej rozbudowana pojedyncza odpowiedz; obejmuje architekture,
+  schemat, API, bezpieczenstwo, SEO, testowanie, wdrozenie i rekomendacje.
+  Wymienia m.in. Stripe webhooks i haszowanie hasel.
+- Minusy: w tabeli Users pole nazwano `password`, co jest sprzeczne z pozniejsza
+  rada o haszowaniu. Model proponuje wiele uslug AWS, Lambda i Elastic Beanstalk
+  bez wykazania, ze sa potrzebne. Schemat Orders/Order Items jest czesciowo
+  redundantny, a API i uprawnienia wymagaja dopracowania.
+- Ocena: najlepsze pokrycie wymaganych sekcji, ale plan jest nadmiernie zlozony
+  i zawiera istotne niespojnosci.
+
+test_model3.py
+- Plusy: osobny Reviewer probuje znalezc braki, a odpowiedz koncowa ma zadana
+  szescisekcyjna strukture. Czas API byl krotszy niz w test_model2.py, ale
+  dluzszy niz w test_model.py.
+- Minusy: Planner i Reviewer obcieli limit po 450 tokenach. Reviewer dodal
+  nieuzasadnione mikroserwisy, drugi typ bazy i Elasticsearch zamiast skutecznie
+  poprawic plan. Wynik koncowy miesza lub powtarza sekcje i nie daje pelnego
+  projektu bazy ani API.
+- Ocena: ciekawy schemat wieloetapowy, ale w tej konfiguracji nie zapewnil
+  skutecznego przegladu ani spojnosci.
+
+Wniosek z porownania: test_model2.py dostarczyl najpelniejsza odpowiedz w jednym
+wywolaniu, test_model.py jest najszybszy i najbardziej szkicowy, a
+test_model3.py zuzywa najwiecej tokenow lacznie i jego dwa etapy zostaly uciete.
+Nie mozna wnioskowac, ze jeden skrypt zawsze jest lepszy: porownywane prompty
+i oczekiwana glebia odpowiedzi sa rozne.
+
+5.4. Dodatkowy test workflow szesciu etapow
+
+Oddzielny skrypt backend/project_workflow.py uruchomiono na lokalnym modelu.
+Zapisane w logs/project_workflow_metrics.jsonl wykonania potwierdzaja prace
+szesciu etapow i logowanie metryk. Wczesniejsze odpowiedzi workflow pokazywaly
+typowe ograniczenia Qwen 3B: mieszanie jezykow, sprzeczny wybor PostgreSQL/
+MongoDB, dodawanie Kubernetes mimo ograniczenia i nadmiarowe endpointy.
+To sa dodatkowe testy workflow, nie testy skryptow test_model.py.
+
+
+6. WYKRYTE BLEDY
+
+6.1. Bledy i ograniczenia kodu
+
+- test_model.py nie mierzy czasu ani tokenow i nie ma obslugi bledu API.
+- test_model2.py mierzy czas i tokeny, ale jego kod nie zapisuje ich trwale
+  do pliku; dane widac tylko na konsoli.
+- test_model3.py ustawia max_tokens=450 dla planu i recenzji. W rzeczywistym
+  uruchomieniu oba wywolania zakonczyly sie reason=length, ale skrypt nie
+  sprawdza finish_reason i nie ostrzega, ze tekst jest uciety.
+- W test_model3.py zmienne reviewer_prompt i final_prompt sa budowane ponownie,
+  a ich pierwsze wersje nie sa uzywane.
+- Nowy project_workflow.py zapisuje metryki etapow i sumy do pliku JSONL.
+  Przy uruchomieniach naprawiono obsluge UTF-8 konsoli Windows oraz serializacje
+  adresu serwera.
+
+6.2. Bledy odpowiedzi modelu (nie bledy wykonania skryptu)
+
+- Proponowanie GraphQL bez uzasadnienia w test_model.py.
+- Zduplikowane warianty Frontend/Next.js i MongoDB.
+- Pole `password` zamiast jednoznacznego `password_hash` w schemacie
+  test_model2.py.
+- Nadmierna liczba uslug chmurowych w test_model2.py.
+- Sprzeczne rekomendacje i niezweryfikowane dodatki w Planner/Reviewer/
+  Final Assistant test_model3.py.
+- Dwa etapy test_model3.py ucieto limitem tokenow.
+
+Poprawka operatorska: przy interpretacji wynikow nalezy sprawdzac reason
+zakonczenia i nie traktowac samego poprawnego wykonania programu jako dowodu
+poprawnosci architektury.
+
+
+7. WNIOSKI Z TESTOW
+
+- Interfejs prototypu dziala na sprawdzonych szerokosciach i nie powoduje
+  poziomego przewijania.
+- Wszystkie trzy skrypty poprawnie wyslaly zapytania do tej samej lokalnej
+  instancji Qwen 2.5 3B.
+- Dla pojedynczego szkicu najprostszy jest test_model.py; do szerokiej
+  jednorazowej odpowiedzi lepsze pokrycie sekcji dal test_model2.py.
+- test_model3.py nie wykorzystal skutecznie etapu recenzji: prompt recenzenta
+  zostal uciety, a model zaakceptowal lub dodal sprzecznosci.
+- Jako nastepny kierunek warto uzyc workflow wieloetapowego z ograniczonym
+  kontekstem, jasnymi kryteriami i sprawdzaniem finish_reason, ale wynik nadal
+  wymaga oceny czlowieka.
+- Zaden ze skryptow nie podlacza jeszcze formularza strony do modelu.
+
+
+8. DEMONSTRACJA APLIKACJI
+
+Interfejs:
+1. Otworzyc frontend/home.html w przegladarce.
+2. Pokazac formularz, licznik znakow, tagi, menu mobilne i zmiane motywu.
+3. Wyjasnic, ze formularz jest demonstracyjny i nie wysyla jeszcze zapytania AI.
+
+Porownanie kodu:
+Uruchomic z katalogu projektu:
+
+    python backend\test_model.py
+    python backend\test_model2.py
+    python backend\test_model3.py
+
+Wymagany jest dzialajacy lokalny serwer zgodny z OpenAI API pod
+http://localhost:8000/v1/.
+
+Nowy szescioetapowy workflow:
+
+    python backend\project_workflow.py "Opis projektu"
+
+Metryki uruchomien workflow sa dopisywane do
+logs\project_workflow_metrics.jsonl. Zewnetrzne pomiary porownywanych skryptow
+zapisano w logs\model_code_comparison.jsonl. Pliki zawieraja czasy, tokeny
+i statusy odpowiedzi, nie pelne prywatne odpowiedzi modelu.
