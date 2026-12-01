@@ -1,5 +1,24 @@
 const profilePanel = document.querySelector("#profile-panel");
 
+try {
+  const savedProfile = JSON.parse(localStorage.getItem("architectai-profile"));
+  if (savedProfile) {
+    const fullName = `${savedProfile.firstName || ""} ${savedProfile.lastName || ""}`.trim();
+    if (fullName) {
+      const nameElement = document.querySelector("#profile-name");
+      const sidebarName = document.querySelector("#sidebar-profile-name");
+      if (nameElement) nameElement.textContent = fullName;
+      if (sidebarName) sidebarName.textContent = fullName;
+    }
+    if (savedProfile.email) {
+      const sidebarEmail = document.querySelector("#sidebar-profile-email");
+      const drawerEmail = profilePanel?.querySelector(".profile-identity p");
+      if (sidebarEmail) sidebarEmail.textContent = savedProfile.email;
+      if (drawerEmail) drawerEmail.textContent = savedProfile.email;
+    }
+  }
+} catch {}
+
 if (profilePanel) {
   const closeProfile = () => {
     profilePanel.classList.remove("open");
@@ -23,6 +42,13 @@ if (profilePanel) {
     item.addEventListener("click", () => {
       profilePanel.querySelector(".profile-menu-item.active")?.classList.remove("active");
       item.classList.add("active");
+      const label = item.textContent.toLowerCase();
+      if (label.includes("overview") || label.includes("account settings")) {
+        window.location.href = "profile.html";
+      }
+      if (label.includes("my projects")) {
+        window.location.href = "projects.html";
+      }
     });
   });
 

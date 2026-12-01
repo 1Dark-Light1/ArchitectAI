@@ -11,37 +11,22 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 1.5 2.6-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6L7.1 15a8 8 0 0 1 0-1.9l-1.4-1.2 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.2a8 8 0 0 1-.1 1.9Z"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
-  </svg>
 
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="home.html" aria-label="ArchitectAI home">
-      <span class="brand-mark"><img src="../Photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></span>
+      <span class="brand-mark"><img src="../icon/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></span>
       <span><strong>ArchitectAI</strong><small>From idea to architecture</small></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link" href="home.html"><svg><use href="#i-home"/></svg><span>Home</span></a>
-      <a class="nav-link active" href="projects.html"><svg><use href="#i-folder"/></svg><span>Projects</span></a>
-      <a class="nav-link" href="#"><svg><use href="#i-database"/></svg><span>Knowledge Base</span></a>
-      <a class="nav-link" href="#"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a class="nav-link" href="home.html"><img class="nav-icon" src="../icon/house.svg" alt=""><span>Home</span></a>
+      <a class="nav-link active" href="projects.html"><img class="nav-icon" src="../icon/folder.svg" alt=""><span>Projects</span></a>
+      <a class="nav-link" href="#"><img class="nav-icon" src="../icon/database.svg" alt=""><span>Knowledge Base</span></a>
+      <a class="nav-link" href="#"><img class="nav-icon" src="../icon/settings.svg" alt=""><span>Settings</span></a>
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-promo"><strong>Build better<br>software with AI</strong><p>Turn your ideas into well-structured, modern architectures.</p></div>
       <button class="profile-button" type="button" aria-label="Account options">
-        <span class="avatar"><img src="../Photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></span>
+        <span class="avatar"><img src="../icon/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></span>
         <span class="profile-copy"><strong>Artem Knysh</strong><small>artem@example.com</small></span>
         <span class="profile-chevron">⌃<br>⌄</span>
       </button>
@@ -50,15 +35,15 @@
 
   <main class="workspace">
     <header class="topbar">
-      <button class="icon-button mobile-menu" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+      <button class="icon-button mobile-menu" type="button" aria-label="Open navigation"><img class="external-icon" src="../icon/text-align-justify.svg" alt=""></button>
       <label class="search-box">
-        <svg><use href="#i-search"/></svg>
+        <img class="external-icon search-icon" src="../icon/search.svg" alt="">
         <input id="project-search" type="search" placeholder="Search projects..." aria-label="Search projects">
       </label>
       <div class="topbar-actions">
-        <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode"><svg><use href="#i-sun"/></svg></button>
-        <button class="icon-button notification-button" type="button" aria-label="Notifications"><svg><use href="#i-bell"/></svg></button>
-        <button class="top-avatar open-profile" type="button" aria-label="Account"><img src="../Photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode"><img class="topbar-icon" src="../icon/sun.svg" alt=""></button>
+        <button class="icon-button notification-button" type="button" aria-label="Notifications"><img class="topbar-icon" src="../icon/bell.svg" alt=""></button>
+        <a class="top-avatar" href="profile.html" aria-label="Open profile"><img src="../icon/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></a>
       </div>
     </header>
 
@@ -69,7 +54,7 @@
           <button class="profile-close" type="button" aria-label="Close profile">×</button>
         </div>
         <div class="profile-identity">
-          <div class="profile-avatar"><img src="../Photo/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></div>
+          <div class="profile-avatar"><img src="../icon/Błyszczące niebieskie logo „A” z wstęg.png" alt=""></div>
           <div>
             <h2 id="profile-name">Artem Knysh</h2>
             <p>artem@example.com</p>
@@ -82,10 +67,10 @@
           <div><strong>8</strong><span>Completed</span></div>
         </div>
         <nav class="profile-menu" aria-label="Profile sections">
-          <button type="button" class="profile-menu-item active"><svg><use href="#i-home"/></svg><span><strong>Overview</strong><small>Account summary</small></span></button>
-          <button type="button" class="profile-menu-item"><svg><use href="#i-folder"/></svg><span><strong>My projects</strong><small>View and manage projects</small></span></button>
-          <button type="button" class="profile-menu-item"><svg><use href="#i-settings"/></svg><span><strong>Account settings</strong><small>Password and preferences</small></span></button>
-          <button type="button" class="profile-menu-item"><svg><use href="#i-bell"/></svg><span><strong>Notifications</strong><small>Alerts and activity</small></span></button>
+          <button type="button" class="profile-menu-item active"><img class="profile-menu-icon" src="../icon/house.svg" alt=""><span><strong>Overview</strong><small>Account summary</small></span></button>
+          <button type="button" class="profile-menu-item"><img class="profile-menu-icon" src="../icon/folder.svg" alt=""><span><strong>My projects</strong><small>View and manage projects</small></span></button>
+          <button type="button" class="profile-menu-item"><img class="profile-menu-icon" src="../icon/settings.svg" alt=""><span><strong>Account settings</strong><small>Password and preferences</small></span></button>
+          <button type="button" class="profile-menu-item"><img class="profile-menu-icon" src="../icon/bell.svg" alt=""><span><strong>Notifications</strong><small>Alerts and activity</small></span></button>
         </nav>
         <div class="profile-details">
           <h3>Account details</h3>
@@ -95,14 +80,14 @@
             <div><dt>Plan</dt><dd>Professional</dd></div>
           </dl>
         </div>
-        <button class="profile-logout" type="button"><svg><use href="#i-arrow"/></svg>Sign out</button>
+        <button class="profile-logout" type="button"><span aria-hidden="true">→</span>Sign out</button>
       </aside>
     </section>
 
     <div class="page-content projects-page">
       <section class="projects-header">
         <div><p class="eyebrow">WORKSPACE</p><h1>Projects</h1><p>Manage and review your architecture projects.</p></div>
-        <button class="primary-button create-project-button" type="button"><svg><use href="#i-plus"/></svg>New project</button>
+        <button class="primary-button create-project-button" type="button"><span class="button-plus" aria-hidden="true">＋</span>New project</button>
       </section>
 
       <section class="projects-toolbar" aria-label="Project controls">
@@ -112,8 +97,8 @@
           <button class="filter-button" type="button" data-filter="completed">Completed</button>
         </div>
         <div class="view-controls" aria-label="View mode">
-          <button class="view-button active" type="button" data-view="grid" aria-label="Grid view"><svg><use href="#i-grid"/></svg></button>
-          <button class="view-button" type="button" data-view="list" aria-label="List view"><svg><use href="#i-list"/></svg></button>
+          <button class="view-button active" type="button" data-view="grid" aria-label="Grid view"><img class="external-icon" src="../icon/layout-grid.svg" alt=""></button>
+          <button class="view-button" type="button" data-view="list" aria-label="List view"><img class="external-icon" src="../icon/text-align-justify.svg" alt=""></button>
         </div>
       </section>
 
@@ -131,6 +116,25 @@
         <label>Status<select id="new-project-status"><option value="in-progress">In progress</option><option value="completed">Completed</option></select></label>
         <div class="project-modal-actions"><button class="secondary-button project-modal-cancel" type="button">Cancel</button><button class="primary-button" type="submit">Create project</button></div>
       </form>
+    </section>
+  </div>
+  <div class="project-details-modal" id="project-details-modal" aria-hidden="true">
+    <button class="project-details-backdrop" type="button" aria-label="Close project details"></button>
+    <section class="project-details-card" role="dialog" aria-modal="true" aria-labelledby="project-details-title">
+      <div class="project-modal-header">
+        <div><p class="eyebrow">PROJECT DETAILS</p><h2 id="project-details-title"></h2></div>
+        <button class="project-details-close" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="project-details-description"></p>
+      <dl class="project-details-meta">
+        <div><dt>Status</dt><dd class="project-details-status"></dd></div>
+        <div><dt>Last update</dt><dd class="project-details-date"></dd></div>
+      </dl>
+      <div class="project-details-actions">
+        <button type="button" class="danger-button project-details-delete">Delete project</button>
+        <button type="button" class="secondary-button project-details-edit">Edit project</button>
+        <button type="button" class="primary-button project-details-open">Open project</button>
+      </div>
     </section>
   </div>
   <script src="projects.js"></script>
