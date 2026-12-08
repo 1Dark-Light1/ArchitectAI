@@ -33,3 +33,20 @@ Błękitny trójkątny emblemat 3D.png
 
 # Working text and report files
 text/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local LLM files and downloaded models
+local_model/
+
+# Generated workflow output
+workflow-output.json
+
+# Archives and backups
+*.zip
+
+# Local test results
+backend/TEST_RESULTS.txt

@@ -1,4 +1,5 @@
 import copy
+import os
 import sys
 import json
 import unittest
@@ -12,7 +13,14 @@ from pydantic import ValidationError
 
 from . import project_workflow_v2
 from .workflow_definitions import STAGES
-from .workflow_engine import LLMProvider, run_workflow
+from .workflow_context import TokenBudgetConfig
+from .workflow_engine import (
+    MAX_OUTPUT_TOKEN_RETRIES,
+    MAX_STRUCTURED_RESPONSE_RETRIES,
+    LLMProvider,
+    ProviderCompletion,
+    run_workflow,
+)
 from .workflow_models import (
     ApiDesignOutput,
     ArchitectureDesignOutput,
@@ -133,12 +141,17 @@ class RecordingProvider(LLMProvider):
         output_overrides: dict[tuple[StageId, str], dict[str, Any]] | None = None,
         analysis_overrides: dict[StageId, dict[str, Any]] | None = None,
         fail_at: tuple[StageId, str] | None = None,
+        response_sequences: dict[tuple[StageId, str], list[str]] | None = None,
     ):
         self.prompts: list[str] = []
         self.review_overrides = review_overrides or {}
         self.output_overrides = output_overrides or {}
         self.analysis_overrides = analysis_overrides or {}
         self.fail_at = fail_at
+        self.response_sequences = {
+            key: list(responses)
+            for key, responses in (response_sequences or {}).items()
+        }
 
     def complete(self, system_prompt: str, user_prompt: str, *, max_tokens: int) -> str:
         self.prompts.append(user_prompt)
@@ -169,7 +182,28 @@ class RecordingProvider(LLMProvider):
             payload.update(self.analysis_overrides.get(stage_id, {}))
         else:
             payload.update(self.output_overrides.get((stage_id, substage), {}))
+        sequence = self.response_sequences.get((stage_id, substage), [])
+        if sequence:
+            return sequence.pop(0)
         return json.dumps(payload)
+
+
+def review_response(stage_id: StageId, findings: list[dict[str, str]]) -> str:
+    payload = copy.deepcopy(OUTPUT_PAYLOADS["PreliminaryReview"])
+    payload["checks"] = [
+        {
+            "area": area.value,
+            "status": (
+                "not_applicable"
+                if stage_id is StageId.PROJECT_ANALYSIS
+                and area is ReviewArea.PREVIOUS_STAGE_CONSISTENCY
+                else "clear"
+            ),
+        }
+        for area in ReviewArea
+    ]
+    payload["findings"] = findings
+    return json.dumps(payload)
 
 
 def json_section(prompt: str, marker: str) -> dict[str, Any]:
@@ -248,7 +282,7 @@ class WorkflowArchitectureTests(unittest.TestCase):
             any("STAGE_ID: technology_selection" in prompt for prompt in provider.prompts)
         )
 
-    def test_needs_review_pauses_before_the_next_stage(self):
+    def test_unresolved_warning_is_preserved_without_pausing_workflow(self):
         provider = RecordingProvider(
             review_overrides={
                 StageId.PROJECT_ANALYSIS: {
@@ -258,17 +292,19 @@ class WorkflowArchitectureTests(unittest.TestCase):
         )
         report = run_workflow(provider, "Build an event planning web application.")
 
-        self.assertEqual(report.status, WorkflowRunStatus.NEEDS_REVIEW)
-        self.assertEqual(report.validation_outcome, ValidationOutcome.NEEDS_REVIEW)
-        self.assertEqual(len(provider.prompts), 3)
-        self.assertEqual(report.completed_stages, [])
-        self.assertEqual(report.interrupted_stage.status, WorkflowStatus.NEEDS_REVIEW)
-        self.assertEqual(report.interrupted_stage.warnings, ["Confirm the user roles."])
-        self.assertFalse(
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(report.validation_outcome, ValidationOutcome.PASSED)
+        self.assertEqual(len(provider.prompts), 21)
+        self.assertEqual(
+            report.completed_stages[0].warnings,
+            ["Confirm the user roles."],
+        )
+        self.assertIsNone(report.interrupted_stage)
+        self.assertTrue(
             any("STAGE_ID: technology_selection" in prompt for prompt in provider.prompts)
         )
 
-    def test_needs_review_preserves_prior_stages_and_blocks_next_main_stage(self):
+    def test_non_blocking_finding_is_preserved_and_allows_next_stage(self):
         provider = RecordingProvider(
             review_overrides={
                 StageId.DATABASE_DESIGN: {
@@ -284,23 +320,26 @@ class WorkflowArchitectureTests(unittest.TestCase):
         )
         report = run_workflow(provider, "Build an event planning web application.")
 
-        self.assertEqual(report.status, WorkflowRunStatus.NEEDS_REVIEW)
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
         self.assertEqual(
             [result.stage_id for result in report.completed_stages],
             [
                 StageId.PROJECT_ANALYSIS,
                 StageId.TECHNOLOGY_SELECTION,
                 StageId.ARCHITECTURE_DESIGN,
+                StageId.DATABASE_DESIGN,
+                StageId.API_DESIGN,
+                StageId.SECURITY_ANALYSIS,
+                StageId.DEVELOPMENT_PLAN,
             ],
         )
-        self.assertEqual(report.interrupted_stage.stage_id, StageId.DATABASE_DESIGN)
-        self.assertEqual(report.interrupted_stage.status, WorkflowStatus.NEEDS_REVIEW)
         self.assertEqual(
-            report.validation_findings.findings[0].description,
+            report.completed_stages[3].validation.findings[0].description,
             "Confirm the relationship cardinality.",
         )
-        self.assertEqual(len(provider.prompts), 12)
-        self.assertFalse(
+        self.assertEqual(len(provider.prompts), 21)
+        self.assertIsNone(report.interrupted_stage)
+        self.assertTrue(
             any("STAGE_ID: api_design" in prompt for prompt in provider.prompts)
         )
 
@@ -409,7 +448,7 @@ class WorkflowArchitectureTests(unittest.TestCase):
             2,
         )
 
-    def test_non_blocking_finding_requires_review_not_failure(self):
+    def test_non_blocking_finding_is_preserved_without_stopping_workflow(self):
         report = run_workflow(
             RecordingProvider(
                 review_overrides={
@@ -427,8 +466,12 @@ class WorkflowArchitectureTests(unittest.TestCase):
             "Build an event planning web application.",
         )
 
-        self.assertEqual(report.status, WorkflowRunStatus.NEEDS_REVIEW)
-        self.assertEqual(report.validation_outcome, ValidationOutcome.NEEDS_REVIEW)
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(report.validation_outcome, ValidationOutcome.PASSED)
+        self.assertEqual(
+            report.completed_stages[0].validation.findings[0].description,
+            "A detail needs human confirmation.",
+        )
 
     def test_generation_receives_the_current_analysis(self):
         marker = "analysis-context-marker"
@@ -447,6 +490,34 @@ class WorkflowArchitectureTests(unittest.TestCase):
         )
         self.assertIn("CURRENT_STAGE_ANALYSIS_JSON:", generation_prompt)
         self.assertIn(marker, generation_prompt)
+
+    def test_controller_overrides_model_generated_dependency_ids(self):
+        provider = RecordingProvider(
+            analysis_overrides={
+                StageId.PROJECT_ANALYSIS: {
+                    "relevant_previous_stage_ids": [
+                        StageId.DEVELOPMENT_PLAN.value
+                    ]
+                },
+                StageId.TECHNOLOGY_SELECTION: {
+                    "relevant_previous_stage_ids": [
+                        StageId.DEVELOPMENT_PLAN.value
+                    ]
+                },
+            }
+        )
+
+        report = run_workflow(provider, "Build an event planning web application.")
+
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(
+            report.completed_stages[0].analysis.relevant_previous_stage_ids,
+            [],
+        )
+        self.assertEqual(
+            report.completed_stages[1].analysis.relevant_previous_stage_ids,
+            [StageId.PROJECT_ANALYSIS],
+        )
 
     def test_validation_receives_analysis_and_generated_result(self):
         provider = RecordingProvider(
@@ -508,20 +579,23 @@ class WorkflowArchitectureTests(unittest.TestCase):
             "RELEVANT_PREVIOUS_RESULTS_JSON:\n",
         )
         project_analysis = context["project_analysis"]
-        self.assertEqual(
-            project_analysis["assumptions"],
-            ["assumption-context-marker"],
+        self.assertNotIn("assumptions", project_analysis["generated_result"])
+        self.assertNotIn("validation_checks", project_analysis)
+        caveats = json_section(
+            technology_analysis_prompt,
+            "RELEVANT_CAVEATS_JSON:\n",
         )
-        self.assertEqual(
-            project_analysis["constraints"],
-            ["constraint-context-marker"],
+        caveat_texts = [caveat["description"] for caveat in caveats]
+        self.assertIn("assumption-context-marker", caveat_texts)
+        self.assertIn("constraint-context-marker", caveat_texts)
+        self.assertTrue(
+            any(
+                caveat["kind"] == "finding"
+                and caveat["severity"] == "informational"
+                and "rate limits" in caveat["description"]
+                for caveat in caveats
+            )
         )
-        self.assertEqual(
-            project_analysis["validation_findings"][0]["category"],
-            "security",
-        )
-        self.assertEqual(len(project_analysis["validation_checks"]), 5)
-        self.assertEqual(project_analysis["warnings"], [])
 
     def test_validation_without_all_review_checks_fails_instead_of_passing(self):
         provider = RecordingProvider(
@@ -535,7 +609,7 @@ class WorkflowArchitectureTests(unittest.TestCase):
         self.assertEqual(report.failed_stage.substage, "validation")
         self.assertEqual(report.completed_stages, [])
 
-    def test_validation_warnings_are_preserved_in_paused_report(self):
+    def test_validation_warnings_are_preserved_in_completed_report(self):
         warning = "Review the uncertain deployment target."
         report = run_workflow(
             RecordingProvider(
@@ -546,9 +620,12 @@ class WorkflowArchitectureTests(unittest.TestCase):
             "Build an event planning web application.",
         )
 
-        self.assertEqual(report.validation_findings.unresolved_warnings, [warning])
-        self.assertEqual(report.interrupted_stage.validation.unresolved_warnings, [warning])
-        self.assertEqual(report.interrupted_stage.warnings, [warning])
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(
+            report.completed_stages[0].validation.unresolved_warnings,
+            [warning],
+        )
+        self.assertEqual(report.completed_stages[0].warnings, [warning])
 
     def test_non_blocking_warnings_are_preserved_without_becoming_blocking(self):
         warning = "Consider a cache if measured traffic requires it."
@@ -569,9 +646,16 @@ class WorkflowArchitectureTests(unittest.TestCase):
         )
         context = json_section(
             technology_analysis_prompt,
-            "RELEVANT_PREVIOUS_RESULTS_JSON:\n",
+            "RELEVANT_CAVEATS_JSON:\n",
         )
-        self.assertEqual(context["project_analysis"]["warnings"], [warning])
+        self.assertTrue(
+            any(
+                caveat["kind"] == "warning"
+                and caveat["description"] == warning
+                and caveat["status"] == "active"
+                for caveat in context
+            )
+        )
 
     def test_later_failure_preserves_successful_stages_and_partial_data(self):
         provider = RecordingProvider(
@@ -664,9 +748,9 @@ class WorkflowArchitectureTests(unittest.TestCase):
         self.assertIsNone(report.validation_findings)
 
     def test_stage_is_never_completed_without_a_passed_outcome(self):
-        for severity, expected in (
-            (FindingSeverity.NON_BLOCKING, WorkflowStatus.NEEDS_REVIEW),
-            (FindingSeverity.BLOCKING, WorkflowStatus.FAILED),
+        for severity in (
+            FindingSeverity.NON_BLOCKING,
+            FindingSeverity.BLOCKING,
         ):
             with self.subTest(severity=severity):
                 report = run_workflow(
@@ -685,11 +769,18 @@ class WorkflowArchitectureTests(unittest.TestCase):
                     ),
                     "Build an event planning web application.",
                 )
-                self.assertEqual(report.interrupted_stage.status, expected)
-                self.assertNotEqual(
-                    report.interrupted_stage.status,
-                    WorkflowStatus.COMPLETED,
-                )
+                if severity is FindingSeverity.NON_BLOCKING:
+                    self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+                    self.assertEqual(
+                        report.completed_stages[0].status,
+                        WorkflowStatus.COMPLETED,
+                    )
+                else:
+                    self.assertEqual(report.status, WorkflowRunStatus.FAILED)
+                    self.assertEqual(
+                        report.interrupted_stage.status,
+                        WorkflowStatus.FAILED,
+                    )
 
     def test_essential_stage_schemas_reject_empty_or_invalid_results(self):
         with self.assertRaises(ValidationError):
@@ -767,6 +858,226 @@ class WorkflowArchitectureTests(unittest.TestCase):
                 },
             )
 
+    def test_enum_guidance_matches_all_llm_output_schemas(self):
+        provider = RecordingProvider()
+        report = run_workflow(provider, "Build an event planning web application.")
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+
+        analysis_prompt = next(
+            prompt
+            for prompt in provider.prompts
+            if "STAGE_ID: project_analysis" in prompt
+            and "SUBSTAGE: analysis" in prompt
+        )
+        self.assertIn("relevant_previous_stage_ids[]", analysis_prompt)
+        for stage in STAGES:
+            self.assertIn(f"`{stage.id.value}`", analysis_prompt)
+
+        api_generation_prompt = next(
+            prompt
+            for prompt in provider.prompts
+            if "STAGE_ID: api_design" in prompt
+            and "SUBSTAGE: generation" in prompt
+        )
+        self.assertIn("endpoints[].method", api_generation_prompt)
+        for method in ("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"):
+            self.assertIn(f"`{method}`", api_generation_prompt)
+
+        security_generation_prompt = next(
+            prompt
+            for prompt in provider.prompts
+            if "STAGE_ID: security_analysis" in prompt
+            and "SUBSTAGE: generation" in prompt
+        )
+        self.assertIn("risks[].classification", security_generation_prompt)
+        self.assertIn("risks[].severity", security_generation_prompt)
+        for value in (
+            "confirmed",
+            "potential",
+            "recommendation",
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "informational",
+        ):
+            self.assertIn(f"`{value}`", security_generation_prompt)
+
+    def test_provider_errors_are_not_retried(self):
+        provider = RecordingProvider(
+            fail_at=(StageId.PROJECT_ANALYSIS, "analysis")
+        )
+
+        report = run_workflow(provider, "Build an event planning web application.")
+
+        self.assertEqual(report.status, WorkflowRunStatus.FAILED)
+        self.assertEqual(len(provider.prompts), 1)
+        self.assertEqual(report.failed_stage.attempts, [])
+
+    def test_valid_finding_category_is_accepted_without_retry(self):
+        response = review_response(
+            StageId.TECHNOLOGY_SELECTION,
+            [
+                {
+                    "category": "requirement_mismatch",
+                    "severity": "informational",
+                    "description": "A requirement may need clarification.",
+                }
+            ],
+        )
+        provider = RecordingProvider(
+            response_sequences={
+                (StageId.TECHNOLOGY_SELECTION, "validation"): [response]
+            }
+        )
+
+        report = run_workflow(provider, "Build an event planning web application.")
+
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(len(provider.prompts), 21)
+        technology_result = report.completed_stages[1]
+        self.assertEqual(
+            technology_result.validation.findings[0].category,
+            FindingCategory.REQUIREMENT_MISMATCH,
+        )
+        self.assertEqual(
+            technology_result.execution_metadata.substages[2].attempts,
+            [],
+        )
+        validation_prompt = next(
+            prompt
+            for prompt in provider.prompts
+            if "STAGE_ID: technology_selection" in prompt
+            and "SUBSTAGE: validation" in prompt
+        )
+        self.assertIn("findings[].category", validation_prompt)
+        self.assertIn("`requirement_mismatch`", validation_prompt)
+        self.assertIn("checks[].area", validation_prompt)
+        self.assertIn('"area":"requirements"', validation_prompt)
+
+    def test_invalid_finding_category_retries_only_validation_substage(self):
+        invalid_response = review_response(
+            StageId.TECHNOLOGY_SELECTION,
+            [
+                {
+                    "category": "requirements",
+                    "severity": "non_blocking",
+                    "description": "Confirm the relevant requirement.",
+                }
+            ],
+        )
+        valid_response = review_response(
+            StageId.TECHNOLOGY_SELECTION,
+            [
+                {
+                    "category": "requirement_mismatch",
+                    "severity": "informational",
+                    "description": "Confirm the relevant requirement.",
+                }
+            ],
+        )
+        provider = RecordingProvider(
+            response_sequences={
+                (StageId.TECHNOLOGY_SELECTION, "validation"): [
+                    invalid_response,
+                    valid_response,
+                ]
+            }
+        )
+
+        report = run_workflow(provider, "Build an event planning web application.")
+
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(len(provider.prompts), 22)
+        technology_result = report.completed_stages[1]
+        attempts = technology_result.execution_metadata.substages[2].attempts
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(attempts[0].attempt_number, 1)
+        self.assertEqual(attempts[0].response, invalid_response)
+        self.assertIn("requirements", attempts[0].validation_error)
+        self.assertIn("requirement_mismatch", attempts[0].validation_error)
+        self.assertEqual(attempts[1].attempt_number, 2)
+        self.assertEqual(attempts[1].response, valid_response)
+        self.assertIsNone(attempts[1].validation_error)
+
+        technology_validation_prompts = [
+            prompt
+            for prompt in provider.prompts
+            if "STAGE_ID: technology_selection" in prompt
+            and "SUBSTAGE: validation" in prompt
+        ]
+        self.assertEqual(len(technology_validation_prompts), 2)
+        self.assertIn(
+            "RETRY_VALIDATION_ERRORS",
+            technology_validation_prompts[1],
+        )
+        self.assertIn("requirements", technology_validation_prompts[1])
+        self.assertIn("`requirement_mismatch`", technology_validation_prompts[1])
+
+        for stage in STAGES:
+            with self.subTest(stage=stage.id):
+                expected_calls = 4 if stage.id is StageId.TECHNOLOGY_SELECTION else 3
+                stage_prompts = [
+                    prompt
+                    for prompt in provider.prompts
+                    if prompt.split("STAGE_ID: ", 1)[1].splitlines()[0]
+                    == stage.id.value
+                ]
+                self.assertEqual(len(stage_prompts), expected_calls)
+
+    def test_invalid_category_on_every_attempt_preserves_error_and_partial_results(self):
+        invalid_response = review_response(
+            StageId.TECHNOLOGY_SELECTION,
+            [
+                {
+                    "category": "requirements",
+                    "severity": "non_blocking",
+                    "description": "Confirm the relevant requirement.",
+                }
+            ],
+        )
+        provider = RecordingProvider(
+            response_sequences={
+                (StageId.TECHNOLOGY_SELECTION, "validation"): [
+                    invalid_response
+                ]
+                * (MAX_STRUCTURED_RESPONSE_RETRIES + 1)
+            }
+        )
+
+        report = run_workflow(provider, "Build an event planning web application.")
+
+        self.assertEqual(report.status, WorkflowRunStatus.FAILED)
+        self.assertEqual(
+            [stage.stage_id for stage in report.completed_stages],
+            [StageId.PROJECT_ANALYSIS],
+        )
+        self.assertEqual(
+            report.failed_stage.stage_id,
+            StageId.TECHNOLOGY_SELECTION,
+        )
+        self.assertEqual(report.failed_stage.substage, "validation")
+        self.assertIn("failed after 3 attempts", report.failed_stage.description)
+        self.assertIn("requirements", report.failed_stage.description)
+        self.assertEqual(
+            len(report.failed_stage.attempts),
+            MAX_STRUCTURED_RESPONSE_RETRIES + 1,
+        )
+        self.assertEqual(
+            report.failed_stage.attempts[0].response,
+            invalid_response,
+        )
+        self.assertIn(
+            "requirement_mismatch",
+            report.failed_stage.attempts[0].validation_error,
+        )
+        self.assertIsNotNone(report.partial_analysis)
+        self.assertIsNotNone(report.partial_generated_result)
+        self.assertEqual(len(provider.prompts), 3 + 2 + MAX_STRUCTURED_RESPONSE_RETRIES + 1)
+        self.assertFalse(
+            any("STAGE_ID: architecture_design" in prompt for prompt in provider.prompts)
+        )
+
     def test_provider_is_injected_and_malformed_response_is_reported(self):
         class InvalidProvider:
             def complete(self, system_prompt: str, user_prompt: str, *, max_tokens: int):
@@ -781,15 +1092,13 @@ class WorkflowArchitectureTests(unittest.TestCase):
 
     def test_empty_provider_response_preserves_stage_context_and_message(self):
         class EmptyResponseClient:
-            chat = SimpleNamespace(
-                completions=SimpleNamespace(
-                    create=lambda **kwargs: SimpleNamespace(
-                        choices=[
-                            SimpleNamespace(
-                                message=SimpleNamespace(content=None)
-                            )
-                        ]
-                    )
+            responses = SimpleNamespace(
+                create=lambda **kwargs: SimpleNamespace(
+                    status="completed",
+                    output_text="",
+                    usage=None,
+                    model="mock-model",
+                    incomplete_details=None,
                 )
             )
 
@@ -797,17 +1106,401 @@ class WorkflowArchitectureTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "empty response"):
             provider.complete("system", "user", max_tokens=10)
 
-        report = run_workflow(provider, "Build an event planning web application.")
+        report = run_workflow(
+            provider,
+            "Build an event planning web application.",
+            token_budget=TokenBudgetConfig(),
+        )
         self.assertEqual(report.failed_stage.stage_id, StageId.PROJECT_ANALYSIS)
         self.assertEqual(report.failed_stage.substage, "analysis")
-        self.assertIn("empty response", report.failed_stage.description)
+        self.assertIn("empty", report.failed_stage.description)
         self.assertNotIn("takes 3 positional", report.failed_stage.description)
         self.assertIsNone(report.validation_outcome)
+        self.assertEqual(report.token_usage.requests_sent, MAX_STRUCTURED_RESPONSE_RETRIES + 1)
+        self.assertEqual(report.token_usage.successful_requests, MAX_STRUCTURED_RESPONSE_RETRIES + 1)
+        self.assertEqual(report.token_usage.usage_reports, 0)
+
+    def test_openai_responses_usage_metadata_is_extracted(self):
+        response = SimpleNamespace(
+            status="completed",
+            output_text='{"summary":"ok"}',
+            usage=SimpleNamespace(
+                input_tokens=41,
+                output_tokens=7,
+                total_tokens=48,
+            ),
+            model="gpt-6-luna",
+        )
+        client = SimpleNamespace(
+            responses=SimpleNamespace(create=lambda **kwargs: response)
+        )
+        provider = OpenAICompatibleProvider(client, "configured-model")
+
+        with self.assertLogs("backend.project_workflow_v2", level="INFO") as captured:
+            completion = provider.complete_with_usage(
+                "system prompt",
+                "private project description",
+                max_tokens=50,
+                stage_id="project_analysis",
+                substage="analysis",
+                attempt_number=1,
+                estimated_input_tokens=45,
+                token_count_method="test-estimate",
+            )
+
+        self.assertEqual(completion.content, '{"summary":"ok"}')
+        self.assertEqual(completion.model_identifier, "gpt-6-luna")
+        self.assertEqual(completion.actual_input_tokens, 41)
+        self.assertEqual(completion.actual_output_tokens, 7)
+        self.assertEqual(completion.actual_total_tokens, 48)
+        self.assertIsNotNone(completion.request_duration_seconds)
+        self.assertNotIn(
+            "private project description",
+            "\n".join(captured.output),
+        )
+        self.assertNotIn("system prompt", "\n".join(captured.output))
+
+    def test_openai_responses_incomplete_usage_metadata_is_extracted(self):
+        response = SimpleNamespace(
+            status="incomplete",
+            output_text='{"technologies":[{"category":"frontend"',
+            usage=SimpleNamespace(
+                input_tokens=57,
+                output_tokens=3200,
+                total_tokens=3257,
+            ),
+            model="gpt-6-luna",
+            incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        )
+        client = SimpleNamespace(
+            responses=SimpleNamespace(create=lambda **kwargs: response)
+        )
+        provider = OpenAICompatibleProvider(client, "configured-model")
+
+        with self.assertLogs("backend.project_workflow_v2", level="INFO") as captured:
+            completion = provider.complete_with_usage(
+                "system prompt",
+                "user prompt",
+                max_tokens=3200,
+                stage_id="technology_selection",
+                substage="generation",
+                attempt_number=1,
+                estimated_input_tokens=45,
+                token_count_method="test-estimate",
+            )
+
+        self.assertEqual(completion.response_status, "incomplete")
+        self.assertEqual(completion.incomplete_reason, "max_output_tokens")
+        self.assertTrue(completion.content.startswith('{"technologies"'))
+        self.assertEqual(completion.actual_input_tokens, 57)
+        self.assertEqual(completion.actual_output_tokens, 3200)
+        self.assertEqual(completion.actual_total_tokens, 3257)
+        self.assertIn("response_status=incomplete", "\n".join(captured.output))
+        self.assertIn("incomplete_reason=max_output_tokens", "\n".join(captured.output))
+
+    def test_openai_responses_cached_input_usage_is_extracted(self):
+        response = SimpleNamespace(
+            status="completed",
+            output_text='{"summary":"ok"}',
+            usage={
+                "input_tokens": 41,
+                "output_tokens": 7,
+                "total_tokens": 48,
+                "input_tokens_details": {"cached_tokens": 12},
+            },
+            model="gpt-6-luna",
+        )
+        client = SimpleNamespace(
+            responses=SimpleNamespace(create=lambda **kwargs: response)
+        )
+        provider = OpenAICompatibleProvider(client, "configured-model")
+
+        completion = provider.complete_with_usage(
+            "system",
+            "user",
+            max_tokens=50,
+            stage_id="project_analysis",
+            substage="analysis",
+            attempt_number=1,
+            estimated_input_tokens=45,
+            token_count_method="test-estimate",
+        )
+
+        self.assertEqual(completion.actual_input_tokens, 41)
+        self.assertEqual(completion.actual_cached_input_tokens, 12)
+        self.assertEqual(completion.actual_output_tokens, 7)
+
+    def test_openai_responses_missing_usage_is_safe(self):
+        response = SimpleNamespace(
+            status="completed",
+            output_text='{"summary":"ok"}',
+            usage=None,
+            model="configured-model",
+        )
+        client = SimpleNamespace(
+            responses=SimpleNamespace(create=lambda **kwargs: response)
+        )
+        provider = OpenAICompatibleProvider(client, "configured-model")
+
+        completion = provider.complete_with_usage(
+            "system",
+            "user",
+            max_tokens=50,
+            stage_id="project_analysis",
+            substage="analysis",
+            attempt_number=1,
+            estimated_input_tokens=45,
+            token_count_method="test-estimate",
+        )
+
+        self.assertIsNone(completion.actual_input_tokens)
+        self.assertIsNone(completion.actual_output_tokens)
+        self.assertIsNone(completion.actual_total_tokens)
+
+    def test_openai_incomplete_response_without_usage_keeps_status_and_reason(self):
+        response = SimpleNamespace(
+            status="incomplete",
+            output_text='{"technologies":[',
+            usage=None,
+            model="configured-model",
+            incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        )
+        client = SimpleNamespace(
+            responses=SimpleNamespace(create=lambda **kwargs: response)
+        )
+        provider = OpenAICompatibleProvider(client, "configured-model")
+
+        completion = provider.complete_with_usage(
+            "system",
+            "user",
+            max_tokens=3200,
+            stage_id="technology_selection",
+            substage="generation",
+            attempt_number=1,
+            estimated_input_tokens=45,
+            token_count_method="test-estimate",
+        )
+
+        self.assertEqual(completion.response_status, "incomplete")
+        self.assertEqual(completion.incomplete_reason, "max_output_tokens")
+        self.assertIsNone(completion.actual_input_tokens)
+        self.assertIsNone(completion.actual_output_tokens)
+        self.assertIsNone(completion.actual_total_tokens)
+
+    def test_max_output_tokens_retry_is_bounded_and_partial_json_is_not_accepted(self):
+        partial_response = '{"technologies":[{"category":"frontend"'
+
+        class AlwaysIncompleteTechnologyProvider(RecordingProvider):
+            def __init__(self, *, always_incomplete=True):
+                super().__init__()
+                self.technology_output_limits = []
+                self.always_incomplete = always_incomplete
+
+            def complete_with_usage(
+                self,
+                system_prompt: str,
+                user_prompt: str,
+                *,
+                max_tokens: int,
+                stage_id: str,
+                substage: str,
+                attempt_number: int,
+                estimated_input_tokens: int,
+                token_count_method: str,
+            ) -> ProviderCompletion:
+                if (
+                    stage_id == StageId.TECHNOLOGY_SELECTION.value
+                    and substage == "generation"
+                ):
+                    self.technology_output_limits.append(max_tokens)
+                    if (
+                        self.always_incomplete
+                        or len(self.technology_output_limits) == 1
+                    ):
+                        self.prompts.append(user_prompt)
+                        return ProviderCompletion(
+                            content=partial_response,
+                            model_identifier="mock-model",
+                            actual_input_tokens=57,
+                            actual_output_tokens=max_tokens,
+                            actual_total_tokens=57 + max_tokens,
+                            response_status="incomplete",
+                            incomplete_reason="max_output_tokens",
+                        )
+
+                content = self.complete(
+                    system_prompt,
+                    user_prompt,
+                    max_tokens=max_tokens,
+                )
+                return ProviderCompletion(
+                    content=content,
+                    model_identifier="mock-model",
+                    actual_input_tokens=57,
+                    actual_output_tokens=17,
+                    actual_total_tokens=74,
+                )
+
+        provider = AlwaysIncompleteTechnologyProvider()
+        report = run_workflow(
+            provider,
+            "Build an event planning web application.",
+            token_budget=TokenBudgetConfig(
+                context_window_tokens=100_000,
+                safety_margin_tokens=500,
+            ),
+        )
+
+        self.assertEqual(report.status, WorkflowRunStatus.FAILED)
+        self.assertEqual(len(report.completed_stages), 1)
+        self.assertEqual(
+            report.failed_stage.stage_id,
+            StageId.TECHNOLOGY_SELECTION,
+        )
+        self.assertEqual(report.failed_stage.substage, "generation")
+        self.assertIn("max_output_tokens", report.failed_stage.description)
+        self.assertEqual(
+            provider.technology_output_limits,
+            [3200, 6400, 12800, 25600],
+        )
+        self.assertEqual(
+            len(provider.technology_output_limits),
+            MAX_OUTPUT_TOKEN_RETRIES + 1,
+        )
+        self.assertEqual(
+            [attempt.response for attempt in report.failed_stage.attempts],
+            [partial_response] * 4,
+        )
+        self.assertEqual(
+            [attempt.validation_error for attempt in report.failed_stage.attempts],
+            [
+                "Model response status was 'incomplete' "
+                "(reason: max_output_tokens)"
+            ]
+            * 4,
+        )
+
+        generation_records = [
+            record
+            for record in report.token_usage.requests
+            if record.stage_id is StageId.TECHNOLOGY_SELECTION
+            and record.substage == "generation"
+        ]
+        self.assertEqual(
+            [record.request_status for record in generation_records],
+            ["incomplete"] * 4,
+        )
+        self.assertEqual(
+            [record.response_status for record in generation_records],
+            ["incomplete"] * 4,
+        )
+        self.assertEqual(
+            [record.incomplete_reason for record in generation_records],
+            ["max_output_tokens"] * 4,
+        )
+        self.assertEqual(
+            [record.actual_output_tokens for record in generation_records],
+            [3200, 6400, 12800, 25600],
+        )
+        self.assertEqual(
+            [record.effective_input_limit for record in generation_records],
+            [12_000] * 4,
+        )
+        self.assertEqual(report.token_usage.incomplete_requests, 4)
+        self.assertEqual(report.token_usage.failed_requests, 0)
+
+        recovering_provider = AlwaysIncompleteTechnologyProvider(
+            always_incomplete=False
+        )
+        recovered_report = run_workflow(
+            recovering_provider,
+            "Build an event planning web application.",
+            token_budget=TokenBudgetConfig(),
+        )
+        self.assertEqual(recovered_report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(
+            recovering_provider.technology_output_limits,
+            [3200, 6400],
+        )
+        technology_stage = next(
+            stage
+            for stage in recovered_report.completed_stages
+            if stage.stage_id is StageId.TECHNOLOGY_SELECTION
+        )
+        self.assertEqual(
+            technology_stage.execution_metadata.substages[1].attempts[0].response,
+            partial_response,
+        )
+        recovered_records = [
+            record
+            for record in recovered_report.token_usage.requests
+            if record.stage_id is StageId.TECHNOLOGY_SELECTION
+            and record.substage == "generation"
+        ]
+        self.assertEqual(
+            [record.request_status for record in recovered_records],
+            ["incomplete", "succeeded"],
+        )
+        self.assertEqual(
+            [record.actual_output_tokens for record in recovered_records],
+            [3200, 17],
+        )
+
+    def test_output_budget_retry_applies_to_analysis_substages_too(self):
+        class IncompleteAnalysisProvider(RecordingProvider):
+            def __init__(self):
+                super().__init__()
+                self.output_limits = []
+
+            def complete_with_usage(
+                self,
+                system_prompt,
+                user_prompt,
+                *,
+                max_tokens,
+                stage_id,
+                substage,
+                attempt_number,
+                estimated_input_tokens,
+                token_count_method,
+            ):
+                if stage_id == StageId.PROJECT_ANALYSIS.value and substage == "analysis":
+                    self.output_limits.append(max_tokens)
+                    if len(self.output_limits) == 1:
+                        return ProviderCompletion(
+                            content='{"summary":"partial"',
+                            model_identifier="mock-model",
+                            actual_input_tokens=100,
+                            actual_output_tokens=max_tokens,
+                            response_status="incomplete",
+                            incomplete_reason="max_output_tokens",
+                        )
+                content = self.complete(
+                    system_prompt,
+                    user_prompt,
+                    max_tokens=max_tokens,
+                )
+                return ProviderCompletion(
+                    content=content,
+                    model_identifier="mock-model",
+                    actual_input_tokens=100,
+                    actual_output_tokens=20,
+                )
+
+        provider = IncompleteAnalysisProvider()
+        report = run_workflow(
+            provider,
+            "Build an event planning web application.",
+            token_budget=TokenBudgetConfig(context_window_tokens=50_000),
+        )
+        self.assertEqual(report.status, WorkflowRunStatus.COMPLETED)
+        self.assertEqual(provider.output_limits, [900, 1800])
 
     def test_cli_client_initialization_error_is_safe_and_nonzero(self):
         secret_like_error = "invalid config containing sk-test-do-not-print"
         stderr = StringIO()
         with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
             patch.object(sys, "argv", ["project_workflow_v2", "A test project"]),
             patch.object(
                 project_workflow_v2,
@@ -826,6 +1519,7 @@ class WorkflowArchitectureTests(unittest.TestCase):
         secret_like_error = "adapter config containing sk-test-do-not-print"
         stderr = StringIO()
         with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
             patch.object(sys, "argv", ["project_workflow_v2", "A test project"]),
             patch.object(project_workflow_v2, "OpenAI", return_value=object()),
             patch.object(
@@ -853,6 +1547,7 @@ class WorkflowArchitectureTests(unittest.TestCase):
                     model_dump=lambda mode: {"status": status},
                 )
                 with (
+                    patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
                     patch.object(
                         sys,
                         "argv",

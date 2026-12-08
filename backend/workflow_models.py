@@ -100,6 +100,7 @@ class ValidationFinding(WorkflowModel):
     category: FindingCategory
     severity: FindingSeverity
     description: NonEmptyText
+    related_requirement_ids: list[NonEmptyText] = Field(default_factory=list)
 
 
 class ReviewCheck(WorkflowModel):
@@ -369,14 +370,92 @@ StageOutput = (
 OutputT = TypeVar("OutputT", bound=WorkflowModel)
 
 
+class StructuredResponseAttempt(WorkflowModel):
+    attempt_number: int = Field(ge=1)
+    response: str
+    validation_error: NonEmptyText | None = None
+
+
 class SubstageExecution(WorkflowModel):
     name: NonEmptyText
     duration_seconds: float = Field(ge=0)
+    attempts: list[StructuredResponseAttempt] = Field(default_factory=list)
 
 
 class ExecutionMetadata(WorkflowModel):
     provider: NonEmptyText
     substages: list[SubstageExecution] = Field(min_length=3, max_length=3)
+
+
+class TokenUsageRecord(WorkflowModel):
+    stage_id: StageId
+    substage: NonEmptyText
+    attempt_number: int = Field(ge=1)
+    model_identifier: str | None = None
+    request_status: Literal["succeeded", "failed", "incomplete", "budget_rejected"]
+    request_sent: bool
+    response_status: str | None = None
+    incomplete_reason: str | None = None
+    estimated_input_tokens: int | None = Field(default=None, ge=0)
+    effective_input_limit: int | None = Field(default=None, ge=0)
+    configured_input_limit: int | None = Field(default=None, ge=0)
+    input_budget_expanded: bool = False
+    token_count_method: NonEmptyText | None = None
+    actual_input_tokens: int | None = Field(default=None, ge=0)
+    actual_output_tokens: int | None = Field(default=None, ge=0)
+    actual_total_tokens: int | None = Field(default=None, ge=0)
+    actual_cached_input_tokens: int | None = Field(default=None, ge=0)
+    estimated_cost_usd: float | None = Field(default=None, ge=0)
+    request_duration_seconds: float | None = Field(default=None, ge=0)
+    rejection_reason: str | None = None
+    provider: str | None = None
+    model_context_limit: int | None = Field(default=None, ge=0)
+    server_context_limit: int | None = Field(default=None, ge=0)
+    provider_input_limit: int | None = Field(default=None, ge=0)
+    provider_output_limit: int | None = Field(default=None, ge=0)
+    configured_context_limit: int | None = Field(default=None, ge=0)
+    effective_context_limit: int | None = Field(default=None, ge=0)
+    reserved_output_tokens: int | None = Field(default=None, ge=0)
+    safety_margin_tokens: int | None = Field(default=None, ge=0)
+    available_input_tokens: int | None = Field(default=None, ge=0)
+    counting_status: Literal["exact", "approximate"] | None = None
+    context_reduction_attempts: int = Field(default=0, ge=0)
+    final_request_status: str | None = None
+
+
+class TokenUsageGroup(WorkflowModel):
+    stage_id: StageId
+    substage: NonEmptyText | None = None
+    requests_sent: int = Field(default=0, ge=0)
+    successful_requests: int = Field(default=0, ge=0)
+    failed_requests: int = Field(default=0, ge=0)
+    incomplete_requests: int = Field(default=0, ge=0)
+    rejected_before_api: int = Field(default=0, ge=0)
+    usage_reports: int = Field(default=0, ge=0)
+    estimated_input_tokens: int = Field(default=0, ge=0)
+    actual_input_tokens: int | None = Field(default=None, ge=0)
+    actual_output_tokens: int | None = Field(default=None, ge=0)
+    actual_total_tokens: int | None = Field(default=None, ge=0)
+    actual_cached_input_tokens: int | None = Field(default=None, ge=0)
+    estimated_cost_usd: float | None = Field(default=None, ge=0)
+
+
+class WorkflowTokenUsage(WorkflowModel):
+    requests_sent: int = Field(default=0, ge=0)
+    successful_requests: int = Field(default=0, ge=0)
+    failed_requests: int = Field(default=0, ge=0)
+    incomplete_requests: int = Field(default=0, ge=0)
+    rejected_before_api: int = Field(default=0, ge=0)
+    usage_reports: int = Field(default=0, ge=0)
+    estimated_input_tokens: int = Field(default=0, ge=0)
+    actual_input_tokens: int | None = Field(default=None, ge=0)
+    actual_output_tokens: int | None = Field(default=None, ge=0)
+    actual_total_tokens: int | None = Field(default=None, ge=0)
+    actual_cached_input_tokens: int | None = Field(default=None, ge=0)
+    estimated_cost_usd: float | None = Field(default=None, ge=0)
+    by_stage: list[TokenUsageGroup] = Field(default_factory=list)
+    by_substage: list[TokenUsageGroup] = Field(default_factory=list)
+    requests: list[TokenUsageRecord] = Field(default_factory=list)
 
 
 class StageResult(WorkflowModel, Generic[OutputT]):
@@ -413,6 +492,7 @@ class WorkflowExecutionFailure(WorkflowModel):
     stage_name: NonEmptyText
     substage: NonEmptyText
     description: NonEmptyText
+    attempts: list[StructuredResponseAttempt] = Field(default_factory=list)
 
 
 class WorkflowExecutionReport(WorkflowModel):
@@ -424,6 +504,7 @@ class WorkflowExecutionReport(WorkflowModel):
     validation_findings: PreliminaryReview | None = None
     partial_analysis: StageAnalysis | None = None
     partial_generated_result: StageOutput | None = None
+    token_usage: WorkflowTokenUsage = Field(default_factory=WorkflowTokenUsage)
 
     @model_validator(mode="after")
     def validate_report_state(self):

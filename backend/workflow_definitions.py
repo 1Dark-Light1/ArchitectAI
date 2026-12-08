@@ -23,6 +23,14 @@ class SubstageDefinition:
     purpose: str
     output_model: Type[BaseModel]
     max_tokens: int
+    max_input_tokens: int
+
+    def __post_init__(self) -> None:
+        if any(
+            not isinstance(value, int) or isinstance(value, bool) or value <= 0
+            for value in (self.max_tokens, self.max_input_tokens)
+        ):
+            raise ValueError("Substage token limits must be positive integers.")
 
 
 @dataclass(frozen=True)
@@ -33,31 +41,33 @@ class StageDefinition:
     substages: tuple[SubstageDefinition, ...]
 
 
-ANALYSIS_SUBSTAGE = SubstageDefinition(
-    name="analysis",
-    purpose=(
-        "Analyze the original project description and only the supplied relevant "
-        "previous results. Prepare structured facts, requirements, constraints, "
-        "missing information, and assumptions for generation. Do not generate "
-        "this stage's final deliverable."
-    ),
-    output_model=StageAnalysis,
-    max_tokens=900,
+ANALYSIS_PURPOSE = (
+    "Analyze the original project description and only the supplied relevant "
+    "previous results. Prepare structured facts, requirements, constraints, "
+    "missing information, and assumptions for generation. Do not generate "
+    "this stage's final deliverable."
 )
 
-VALIDATION_SUBSTAGE = SubstageDefinition(
-    name="validation",
-    purpose=(
-        "Provide a preliminary review of the generated result. Check completeness, "
-        "alignment with the original requirements, internal consistency, "
-        "assumptions, and consistency with supplied previous results. Return exactly "
-        "one check for every required review area. Report each issue as a structured "
-        "finding; use blocking severity only when the result is unusable or unsafe. "
-        "Return findings only; do not change the result or decide whether the "
-        "workflow stage is completed."
-    ),
-    output_model=PreliminaryReview,
-    max_tokens=900,
+VALIDATION_PURPOSE = (
+    "Provide a preliminary review of the generated result. Check completeness, "
+    "alignment with the original requirements, internal consistency, "
+    "assumptions, and consistency with supplied previous results. Return exactly "
+    "one check for each review area: completeness, requirements, "
+    "internal_consistency, assumptions, and previous_stage_consistency. Check "
+    "status must be clear, issue_found, or not_applicable. Finding category must "
+    "be completeness, contradiction, requirement_mismatch, "
+    "previous_stage_conflict, security, or other; severity must be blocking, "
+    "non_blocking, or informational. Review areas and finding categories are "
+    "different fields: use area=requirements for the requirements check, and "
+    "category=requirement_mismatch for a finding about a requirement mismatch. "
+    "When applicable, include the related source requirement IDs in "
+    "related_requirement_ids; use only IDs present in the supplied source ledger. "
+    "Example finding: "
+    '{"category":"requirement_mismatch","severity":"non_blocking",'
+    '"description":"Confirm this requirement before implementation."}. '
+    "Use blocking severity only when the result is unusable or unsafe. "
+    "Return findings only; do not change the result or decide whether the "
+    "workflow stage is completed."
 )
 
 
@@ -67,19 +77,40 @@ def _stage(
     purpose: str,
     dependencies: tuple[StageId, ...],
     output_model: Type[BaseModel],
-    generation_tokens: int,
+    *,
+    analysis_input_tokens: int,
+    analysis_output_tokens: int,
+    generation_input_tokens: int,
+    generation_output_tokens: int,
+    validation_input_tokens: int,
+    validation_output_tokens: int,
 ) -> StageDefinition:
+    analysis = SubstageDefinition(
+        name="analysis",
+        purpose=ANALYSIS_PURPOSE,
+        output_model=StageAnalysis,
+        max_tokens=analysis_output_tokens,
+        max_input_tokens=analysis_input_tokens,
+    )
     generation = SubstageDefinition(
         name="generation",
         purpose=purpose,
         output_model=output_model,
-        max_tokens=generation_tokens,
+        max_tokens=generation_output_tokens,
+        max_input_tokens=generation_input_tokens,
+    )
+    validation = SubstageDefinition(
+        name="validation",
+        purpose=VALIDATION_PURPOSE,
+        output_model=PreliminaryReview,
+        max_tokens=validation_output_tokens,
+        max_input_tokens=validation_input_tokens,
     )
     return StageDefinition(
         id=stage_id,
         name=name,
         dependencies=dependencies,
-        substages=(ANALYSIS_SUBSTAGE, generation, VALIDATION_SUBSTAGE),
+        substages=(analysis, generation, validation),
     )
 
 
@@ -96,7 +127,12 @@ STAGES = (
         ),
         (),
         ProjectAnalysisOutput,
-        1800,
+        analysis_input_tokens=8000,
+        analysis_output_tokens=900,
+        generation_input_tokens=10000,
+        generation_output_tokens=1800,
+        validation_input_tokens=10000,
+        validation_output_tokens=1500,
     ),
     _stage(
         StageId.TECHNOLOGY_SELECTION,
@@ -109,7 +145,12 @@ STAGES = (
         ),
         (StageId.PROJECT_ANALYSIS,),
         TechnologySelectionOutput,
-        2200,
+        analysis_input_tokens=10000,
+        analysis_output_tokens=1000,
+        generation_input_tokens=12000,
+        generation_output_tokens=3200,
+        validation_input_tokens=14000,
+        validation_output_tokens=1800,
     ),
     _stage(
         StageId.ARCHITECTURE_DESIGN,
@@ -122,7 +163,12 @@ STAGES = (
         ),
         (StageId.PROJECT_ANALYSIS, StageId.TECHNOLOGY_SELECTION),
         ArchitectureDesignOutput,
-        2000,
+        analysis_input_tokens=12000,
+        analysis_output_tokens=1100,
+        generation_input_tokens=14000,
+        generation_output_tokens=2000,
+        validation_input_tokens=16000,
+        validation_output_tokens=2000,
     ),
     _stage(
         StageId.DATABASE_DESIGN,
@@ -139,7 +185,12 @@ STAGES = (
             StageId.ARCHITECTURE_DESIGN,
         ),
         DatabaseDesignOutput,
-        2200,
+        analysis_input_tokens=14000,
+        analysis_output_tokens=1200,
+        generation_input_tokens=16000,
+        generation_output_tokens=2200,
+        validation_input_tokens=18000,
+        validation_output_tokens=2200,
     ),
     _stage(
         StageId.API_DESIGN,
@@ -148,7 +199,8 @@ STAGES = (
             "Define API style and endpoints with HTTP methods, paths, purpose, "
             "parameters, request/response shapes, status codes, authentication, "
             "authorization, and documentation requirements. Keep it consistent "
-            "with requirements, architecture, and database design."
+            "with requirements, architecture, and database design. Use HTTP methods "
+            "exactly from GET, POST, PUT, PATCH, DELETE, OPTIONS, or HEAD."
         ),
         (
             StageId.PROJECT_ANALYSIS,
@@ -156,7 +208,12 @@ STAGES = (
             StageId.DATABASE_DESIGN,
         ),
         ApiDesignOutput,
-        2400,
+        analysis_input_tokens=14000,
+        analysis_output_tokens=1200,
+        generation_input_tokens=16000,
+        generation_output_tokens=2400,
+        validation_input_tokens=20000,
+        validation_output_tokens=2400,
     ),
     _stage(
         StageId.SECURITY_ANALYSIS,
@@ -166,7 +223,9 @@ STAGES = (
             "as distinct classifications. For each risk provide severity, impact, "
             "mitigation, and related components. Cover authentication, authorization, "
             "input validation, API security, data protection, access control, and "
-            "relevant monitoring without asserting unverified vulnerabilities."
+            "relevant monitoring without asserting unverified vulnerabilities. "
+            "Use classification exactly from confirmed, potential, recommendation; "
+            "use severity exactly from critical, high, medium, low, informational."
         ),
         (
             StageId.PROJECT_ANALYSIS,
@@ -175,7 +234,12 @@ STAGES = (
             StageId.API_DESIGN,
         ),
         SecurityAnalysisOutput,
-        2200,
+        analysis_input_tokens=16000,
+        analysis_output_tokens=1300,
+        generation_input_tokens=18000,
+        generation_output_tokens=2200,
+        validation_input_tokens=22000,
+        validation_output_tokens=2600,
     ),
     _stage(
         StageId.DEVELOPMENT_PLAN,
@@ -196,6 +260,11 @@ STAGES = (
             StageId.SECURITY_ANALYSIS,
         ),
         DevelopmentPlanOutput,
-        2600,
+        analysis_input_tokens=20000,
+        analysis_output_tokens=1500,
+        generation_input_tokens=22000,
+        generation_output_tokens=2600,
+        validation_input_tokens=26000,
+        validation_output_tokens=2800,
     ),
 )
