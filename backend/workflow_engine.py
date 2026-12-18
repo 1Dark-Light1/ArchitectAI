@@ -2,10 +2,11 @@ import json
 import logging
 import re
 import time
+import uuid
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from pydantic import BaseModel, ValidationError
 
@@ -84,6 +85,28 @@ class LLMProvider(Protocol):
         """Return the model's response text without provider-specific metadata."""
 
 
+@dataclass(frozen=True)
+class SubstageEvent:
+    """Granular progress signal emitted by the engine for persistence.
+
+    ``response_received`` fires immediately after the provider returns, before
+    parsing, so an interrupted run can replay the paid answer instead of asking
+    the model again.
+    """
+
+    stage_id: StageId
+    substage: str
+    attempt_number: int
+    status: str  # started | response_received | succeeded | failed | incomplete
+    occurred_at: datetime
+    duration_seconds: float | None = None
+    error: str | None = None
+    response_text: str | None = None
+    parsed_output: WorkflowModel | None = None
+    usage_record: TokenUsageRecord | None = None
+    operation_id: uuid.UUID | None = None
+
+
 class WorkflowExecutionError(RuntimeError):
     def __init__(
         self,
@@ -136,7 +159,7 @@ class WorkflowUsageCollector:
         reserved_output_tokens_override: int | None = None,
         available_input_tokens_override: int | None = None,
         actual_cached_input_tokens: int | None = None,
-    ) -> None:
+    ) -> TokenUsageRecord:
         reserved_output = reserved_output_tokens_override
         if reserved_output is None:
             reserved_output = (
@@ -257,6 +280,7 @@ class WorkflowUsageCollector:
             final_request_status=final_request_status or status,
         )
         self.records.append(record)
+        return record
 
     def to_model(self) -> WorkflowTokenUsage:
         def group_records(
@@ -572,6 +596,7 @@ def _run_substage(
     *,
     analysis: StageAnalysis | None = None,
     generated_result: WorkflowModel | None = None,
+    on_substage_event: Callable[[SubstageEvent], None] | None = None,
 ) -> tuple[WorkflowModel, float, list[StructuredResponseAttempt]]:
     started = time.perf_counter()
     attempts: list[StructuredResponseAttempt] = []
@@ -594,6 +619,16 @@ def _run_substage(
         ]
         token_count = None
         effective_limit = None
+        if on_substage_event is not None:
+            on_substage_event(
+                SubstageEvent(
+                    stage_id=stage.id,
+                    substage=substage.name,
+                    attempt_number=attempt_number,
+                    status="started",
+                    occurred_at=datetime.now(timezone.utc),
+                )
+            )
         try:
             context = build_stage_context(
                 stage,
@@ -733,6 +768,16 @@ def _run_substage(
 
         request_started = time.perf_counter()
         actual_cached_input_tokens = None
+        if on_substage_event is not None:
+            on_substage_event(
+                SubstageEvent(
+                    stage_id=stage.id,
+                    substage=substage.name,
+                    attempt_number=attempt_number,
+                    status="provider_call_started",
+                    occurred_at=datetime.now(timezone.utc),
+                )
+            )
         try:
             complete_with_usage = getattr(provider, "complete_with_usage", None)
             if callable(complete_with_usage):
@@ -780,6 +825,21 @@ def _run_substage(
                 response_status = "completed"
                 incomplete_reason = None
 
+            if on_substage_event is not None:
+                on_substage_event(
+                    SubstageEvent(
+                        stage_id=stage.id,
+                        substage=substage.name,
+                        attempt_number=attempt_number,
+                        status="response_received",
+                        occurred_at=datetime.now(timezone.utc),
+                        duration_seconds=request_duration,
+                        response_text=(
+                            response if isinstance(response, str) else repr(response)
+                        ),
+                    )
+                )
+
             if response_status != "completed":
                 response_message = (
                     f"Model response status was {response_status!r}"
@@ -798,7 +858,7 @@ def _run_substage(
                     )
                 )
                 is_incomplete = response_status == "incomplete"
-                usage.record(
+                usage_record = usage.record(
                     stage=stage,
                     substage=substage,
                     attempt_number=attempt_number,
@@ -826,6 +886,24 @@ def _run_substage(
                     available_input_tokens_override=effective_limit,
                     actual_cached_input_tokens=actual_cached_input_tokens,
                 )
+                if on_substage_event is not None:
+                    on_substage_event(
+                        SubstageEvent(
+                            stage_id=stage.id,
+                            substage=substage.name,
+                            attempt_number=attempt_number,
+                            status="incomplete" if is_incomplete else "failed",
+                            occurred_at=datetime.now(timezone.utc),
+                            duration_seconds=request_duration,
+                            error=response_message,
+                            response_text=(
+                                response
+                                if isinstance(response, str)
+                                else repr(response)
+                            ),
+                            usage_record=usage_record,
+                        )
+                    )
                 initial_output_limit = token_budget.effective_output_tokens(
                     attempt_substage
                 )
@@ -873,7 +951,7 @@ def _run_substage(
                     attempts=attempts,
                 )
 
-            usage.record(
+            usage_record = usage.record(
                 stage=stage,
                 substage=substage,
                 attempt_number=attempt_number,
@@ -900,7 +978,7 @@ def _run_substage(
         except WorkflowExecutionError:
             raise
         except Exception as error:
-            usage.record(
+            usage_record = usage.record(
                 stage=stage,
                 substage=substage,
                 attempt_number=attempt_number,
@@ -920,6 +998,19 @@ def _run_substage(
                 available_input_tokens_override=effective_limit,
                 actual_cached_input_tokens=actual_cached_input_tokens,
             )
+            if on_substage_event is not None:
+                on_substage_event(
+                    SubstageEvent(
+                        stage_id=stage.id,
+                        substage=substage.name,
+                        attempt_number=attempt_number,
+                        status="failed",
+                        occurred_at=datetime.now(timezone.utc),
+                        duration_seconds=time.perf_counter() - request_started,
+                        error=str(error),
+                        usage_record=usage_record,
+                    )
+                )
             raise WorkflowExecutionError(
                 stage,
                 substage,
@@ -939,6 +1030,22 @@ def _run_substage(
                     validation_error=str(error),
                 )
             )
+            if on_substage_event is not None:
+                on_substage_event(
+                    SubstageEvent(
+                        stage_id=stage.id,
+                        substage=substage.name,
+                        attempt_number=attempt_number,
+                        status="failed",
+                        occurred_at=datetime.now(timezone.utc),
+                        duration_seconds=time.perf_counter() - request_started,
+                        error=str(error),
+                        response_text=(
+                            response if isinstance(response, str) else repr(response)
+                        ),
+                        usage_record=usage_record,
+                    )
+                )
             if (
                 structured_retry_count >= MAX_STRUCTURED_RESPONSE_RETRIES
                 or attempt_number >= MAX_SUBSTAGE_RESPONSE_ATTEMPTS
@@ -960,6 +1067,22 @@ def _run_substage(
                 StructuredResponseAttempt(
                     attempt_number=attempt_number,
                     response=response,
+                )
+            )
+        if on_substage_event is not None:
+            on_substage_event(
+                SubstageEvent(
+                    stage_id=stage.id,
+                    substage=substage.name,
+                    attempt_number=attempt_number,
+                    status="succeeded",
+                    occurred_at=datetime.now(timezone.utc),
+                    duration_seconds=time.perf_counter() - started,
+                    response_text=(
+                        response if isinstance(response, str) else repr(response)
+                    ),
+                    parsed_output=parsed,
+                    usage_record=usage_record,
                 )
             )
         return parsed, time.perf_counter() - started, attempts
@@ -1102,14 +1225,268 @@ def _failed_report(
     )
 
 
+
+
+@dataclass(frozen=True)
+class StageOutcome:
+    """Result of executing a single stage (or the reason it could not finish)."""
+
+    stage: StageDefinition
+    stage_result: StageResult[Any] | None
+    error: WorkflowExecutionError | None
+    analysis: StageAnalysis | None
+    generated_result: WorkflowModel | None
+    review: PreliminaryReview | None
+    source_ledger: SourceRequirementLedger
+    caveat_ledger: CaveatLedger
+
+
+def execute_stage(
+    provider: LLMProvider,
+    stage: StageDefinition,
+    project_description: str,
+    *,
+    source_ledger: SourceRequirementLedger,
+    caveat_ledger: CaveatLedger,
+    dependency_results: dict[StageId, StageResult[Any]],
+    token_budget: TokenBudgetConfig,
+    token_counter: TokenCounter,
+    usage: WorkflowUsageCollector,
+    model_name: str | None,
+    on_substage_event: Callable[[SubstageEvent], None] | None = None,
+) -> StageOutcome:
+    """Execute analysis -> generation -> validation for one stage.
+
+    Only expected workflow failures are captured in the returned outcome; the
+    caller (workflow run or persisting orchestrator) decides how to report and
+    persist them. Behaviour is identical to the stage body of ``run_workflow``.
+    """
+    missing_dependencies = [
+        dependency
+        for dependency in stage.dependencies
+        if dependency not in dependency_results
+    ]
+    if missing_dependencies:
+        missing = ", ".join(item.value for item in missing_dependencies)
+        return StageOutcome(
+            stage=stage,
+            stage_result=None,
+            error=WorkflowExecutionError(
+                stage,
+                stage.substages[0],
+                f"required stage results are missing: {missing}.",
+            ),
+            analysis=None,
+            generated_result=None,
+            review=None,
+            source_ledger=source_ledger,
+            caveat_ledger=caveat_ledger,
+        )
+
+    relevant_results = {
+        dependency: dependency_results[dependency]
+        for dependency in stage.dependencies
+    }
+    analysis: StageAnalysis | None = None
+    generated_result: WorkflowModel | None = None
+    review: PreliminaryReview | None = None
+    durations: list[float] = []
+    substage_attempts: list[list[StructuredResponseAttempt]] = []
+
+    try:
+        analysis_response, duration, attempts = _run_substage(
+            provider,
+            stage,
+            stage.substages[0],
+            source_ledger,
+            relevant_results,
+            caveat_ledger,
+            token_budget,
+            token_counter,
+            usage,
+            model_name,
+            on_substage_event=on_substage_event,
+        )
+        if not isinstance(analysis_response, StageAnalysis):
+            raise WorkflowExecutionError(
+                stage,
+                stage.substages[0],
+                "response had an unexpected analysis model.",
+            )
+        analysis = analysis_response.model_copy(
+            update={
+                "relevant_previous_stage_ids": list(stage.dependencies),
+            }
+        )
+        durations.append(duration)
+        substage_attempts.append(attempts)
+
+        generated_result, duration, attempts = _run_substage(
+            provider,
+            stage,
+            stage.substages[1],
+            source_ledger,
+            relevant_results,
+            caveat_ledger,
+            token_budget,
+            token_counter,
+            usage,
+            model_name,
+            analysis=analysis,
+            on_substage_event=on_substage_event,
+        )
+        if stage.id is StageId.PROJECT_ANALYSIS:
+            if not isinstance(generated_result, ProjectAnalysisOutput):
+                raise WorkflowExecutionError(
+                    stage,
+                    stage.substages[1],
+                    "response had an unexpected project analysis model.",
+                )
+            source_ledger = source_ledger.with_project_analysis(generated_result)
+        durations.append(duration)
+        substage_attempts.append(attempts)
+
+        review_response, duration, attempts = _run_substage(
+            provider,
+            stage,
+            stage.substages[2],
+            source_ledger,
+            relevant_results,
+            caveat_ledger,
+            token_budget,
+            token_counter,
+            usage,
+            model_name,
+            analysis=analysis,
+            generated_result=generated_result,
+            on_substage_event=on_substage_event,
+        )
+        if not isinstance(review_response, PreliminaryReview):
+            raise WorkflowExecutionError(
+                stage,
+                stage.substages[2],
+                "response had an unexpected validation model.",
+            )
+        review = review_response
+        durations.append(duration)
+        substage_attempts.append(attempts)
+    except WorkflowExecutionError as error:
+        return StageOutcome(
+            stage=stage,
+            stage_result=None,
+            error=error,
+            analysis=analysis,
+            generated_result=generated_result,
+            review=review,
+            source_ledger=source_ledger,
+            caveat_ledger=caveat_ledger,
+        )
+
+    outcome = _determine_validation_outcome(stage, review)
+    stage_result = _make_stage_result(
+        provider,
+        project_description,
+        stage,
+        analysis,
+        generated_result,
+        review,
+        outcome,
+        (durations[0], durations[1], durations[2]),
+        (
+            substage_attempts[0],
+            substage_attempts[1],
+            substage_attempts[2],
+        ),
+    )
+
+    if outcome is ValidationOutcome.PASSED:
+        caveat_ledger = caveat_ledger.with_stage_result(
+            stage_result,
+            source_ledger,
+        )
+
+    return StageOutcome(
+        stage=stage,
+        stage_result=stage_result,
+        error=None,
+        analysis=analysis,
+        generated_result=generated_result,
+        review=review,
+        source_ledger=source_ledger,
+        caveat_ledger=caveat_ledger,
+    )
+
+
+def determine_validation_outcome(
+    stage: StageDefinition,
+    review: PreliminaryReview,
+) -> ValidationOutcome:
+    """Public wrapper used by re-validation of user-edited results."""
+    return _determine_validation_outcome(stage, review)
+
+
+def revalidate_generated_result(
+    provider: LLMProvider,
+    stage: StageDefinition,
+    *,
+    analysis: StageAnalysis,
+    generated_result: WorkflowModel,
+    source_ledger: SourceRequirementLedger,
+    caveat_ledger: CaveatLedger,
+    dependency_results: dict[StageId, StageResult[Any]],
+    token_budget: TokenBudgetConfig,
+    token_counter: TokenCounter,
+    usage: WorkflowUsageCollector,
+    model_name: str | None,
+    on_substage_event: Callable[[SubstageEvent], None] | None = None,
+) -> PreliminaryReview:
+    """Run only the validation substage for an already generated result."""
+    relevant_results = {
+        dependency: dependency_results[dependency]
+        for dependency in stage.dependencies
+        if dependency in dependency_results
+    }
+    review, _duration, _attempts = _run_substage(
+        provider,
+        stage,
+        stage.substages[2],
+        source_ledger,
+        relevant_results,
+        caveat_ledger,
+        token_budget,
+        token_counter,
+        usage,
+        model_name,
+        analysis=analysis,
+        generated_result=generated_result,
+        on_substage_event=on_substage_event,
+    )
+    if not isinstance(review, PreliminaryReview):
+        raise WorkflowExecutionError(
+            stage,
+            stage.substages[2],
+            "response had an unexpected validation model.",
+        )
+    return review
+
+
 def run_workflow(
     provider: LLMProvider,
     project_description: str,
     *,
     token_budget: TokenBudgetConfig | None = None,
     token_counter: TokenCounter | None = None,
+    on_stage_started: Callable[[StageId], None] | None = None,
+    on_stage_completed: Callable[[StageId, StageResult[Any]], None] | None = None,
+    on_substage_event: Callable[[SubstageEvent], None] | None = None,
 ) -> WorkflowExecutionReport:
-    """Run all stages and return completed work even when execution pauses or fails."""
+    """Run all stages and return completed work even when execution pauses or fails.
+
+    The optional callbacks let a persisting orchestrator observe progress without
+    changing the engine's control flow: ``on_stage_started`` fires before a stage
+    executes, ``on_stage_completed`` after its result has been accepted, and
+    ``on_substage_event`` for each attempt of each substage.
+    """
     if not project_description or not project_description.strip():
         raise ValueError("A non-empty project description is required.")
 
@@ -1170,135 +1547,54 @@ def run_workflow(
                 token_usage=usage.to_model(),
             )
 
-        relevant_results = {
-            dependency: results_by_id[dependency]
-            for dependency in stage.dependencies
-        }
-        analysis: StageAnalysis | None = None
-        generated_result: WorkflowModel | None = None
-        review: PreliminaryReview | None = None
-        durations: list[float] = []
-        substage_attempts: list[list[StructuredResponseAttempt]] = []
-        try:
-            analysis_response, duration, attempts = _run_substage(
-                provider,
-                stage,
-                stage.substages[0],
-                source_ledger,
-                relevant_results,
-                caveat_ledger,
-                prompt_budget,
-                prompt_token_counter,
-                usage,
-                model_name,
-            )
-            if not isinstance(analysis_response, StageAnalysis):
-                raise WorkflowExecutionError(
-                    stage,
-                    stage.substages[0],
-                    "response had an unexpected analysis model.",
-                )
-            analysis = analysis_response.model_copy(
-                update={
-                    "relevant_previous_stage_ids": list(stage.dependencies),
-                }
-            )
-            durations.append(duration)
-            substage_attempts.append(attempts)
+        if on_stage_started is not None:
+            on_stage_started(stage.id)
 
-            generated_result, duration, attempts = _run_substage(
-                provider,
-                stage,
-                stage.substages[1],
-                source_ledger,
-                relevant_results,
-                caveat_ledger,
-                prompt_budget,
-                prompt_token_counter,
-                usage,
-                model_name,
-                analysis=analysis,
-            )
-            if stage.id is StageId.PROJECT_ANALYSIS:
-                if not isinstance(generated_result, ProjectAnalysisOutput):
-                    raise WorkflowExecutionError(
-                        stage,
-                        stage.substages[1],
-                        "response had an unexpected project analysis model.",
-                    )
-                source_ledger = source_ledger.with_project_analysis(
-                    generated_result
-                )
-            durations.append(duration)
-            substage_attempts.append(attempts)
-
-            review_response, duration, attempts = _run_substage(
-                provider,
-                stage,
-                stage.substages[2],
-                source_ledger,
-                relevant_results,
-                caveat_ledger,
-                prompt_budget,
-                prompt_token_counter,
-                usage,
-                model_name,
-                analysis=analysis,
-                generated_result=generated_result,
-            )
-            if not isinstance(review_response, PreliminaryReview):
-                raise WorkflowExecutionError(
-                    stage,
-                    stage.substages[2],
-                    "response had an unexpected validation model.",
-                )
-            review = review_response
-            durations.append(duration)
-            substage_attempts.append(attempts)
-        except WorkflowExecutionError as error:
+        outcome = execute_stage(
+            provider,
+            stage,
+            project_description,
+            source_ledger=source_ledger,
+            caveat_ledger=caveat_ledger,
+            dependency_results=results_by_id,
+            token_budget=prompt_budget,
+            token_counter=prompt_token_counter,
+            usage=usage,
+            model_name=model_name,
+            on_substage_event=on_substage_event,
+        )
+        if outcome.error is not None:
             return _failed_report(
                 completed_stages,
                 stage,
-                error,
-                validation_findings=review,
-                partial_analysis=analysis,
-                partial_generated_result=generated_result,
+                outcome.error,
+                validation_findings=outcome.review,
+                partial_analysis=outcome.analysis,
+                partial_generated_result=outcome.generated_result,
                 token_usage=usage.to_model(),
             )
 
-        outcome = _determine_validation_outcome(stage, review)
-        stage_result = _make_stage_result(
-            provider,
-            project_description,
-            stage,
-            analysis,
-            generated_result,
-            review,
-            outcome,
-            (durations[0], durations[1], durations[2]),
-            (
-                substage_attempts[0],
-                substage_attempts[1],
-                substage_attempts[2],
-            ),
-        )
+        stage_result = outcome.stage_result
+        if stage_result is None:
+            raise AssertionError("A successful stage must return a stage result.")
+        source_ledger = outcome.source_ledger
+        caveat_ledger = outcome.caveat_ledger
+        validation_outcome = stage_result.validation_outcome
 
-        if outcome is ValidationOutcome.PASSED:
+        if validation_outcome is ValidationOutcome.PASSED:
             completed_stages.append(stage_result)
             results_by_id[stage.id] = stage_result
-            caveat_ledger = caveat_ledger.with_stage_result(
-                stage_result,
-                source_ledger,
-            )
+            if on_stage_completed is not None:
+                on_stage_completed(stage.id, stage_result)
             continue
 
-        if outcome is ValidationOutcome.NEEDS_REVIEW:
+        if validation_outcome is ValidationOutcome.NEEDS_REVIEW:
             return WorkflowExecutionReport(
                 status=WorkflowRunStatus.NEEDS_REVIEW,
                 completed_stages=completed_stages,
                 interrupted_stage=stage_result,
-                validation_outcome=outcome,
-                validation_findings=review,
+                validation_outcome=validation_outcome,
+                validation_findings=stage_result.validation,
                 token_usage=usage.to_model(),
             )
 
@@ -1312,8 +1608,8 @@ def run_workflow(
                 substage=stage.substages[2].name,
                 description="Validation found blocking issues.",
             ),
-            validation_outcome=outcome,
-            validation_findings=review,
+            validation_outcome=validation_outcome,
+            validation_findings=stage_result.validation,
             token_usage=usage.to_model(),
         )
 
