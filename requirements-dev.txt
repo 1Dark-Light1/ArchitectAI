@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0.0
+sqlacodegen>=3.0.0

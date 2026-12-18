@@ -8,7 +8,8 @@ venv/
 
 # Logs and runtime test output
 *.log
-logs/*.jsonl
+logs/*
+!logs/.gitkeep
 
 # Editors and operating systems
 .vscode/
@@ -44,9 +45,65 @@ local_model/
 
 # Generated workflow output
 workflow-output.json
+workflow-output1.json
 
 # Archives and backups
 *.zip
+*.backup
+*.dump
+database/
 
 # Local test results
 backend/TEST_RESULTS.txt
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+.playwright/
+
+
+# Additional Python caches and build artifacts
+.ruff_cache/
+.pyright/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+pip-wheel-metadata/
+
+# Python packaging
+wheelhouse/
+
+# Frontend caches
+.vite/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+
+# Playwright generated artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local environment files
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Local IDE and agent temporary files
+.idea/
+*.swp
+*.swo
+
+# Local AI agent configuration
+.agents/
+skills-lock.json
+
+.claude/
+.claude/settings.local.json
+CLAUDE.md 
+
+
+# Legacy frontend backup
+frontend-legacy/
