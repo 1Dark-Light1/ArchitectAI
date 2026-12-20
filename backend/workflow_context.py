@@ -18,6 +18,7 @@ except ImportError:
     AutoTokenizer = None
 
 from .workflow_definitions import STAGES, StageDefinition, SubstageDefinition
+from .workflow_knowledge import strip_empty_kb_fields
 from .workflow_models import (
     FindingSeverity,
     ProjectAnalysisOutput,
@@ -762,6 +763,7 @@ def build_stage_context(
     current_analysis: Any | None = None,
     current_generated_result: WorkflowModel | None = None,
     caveat_ledger: CaveatLedger | None = None,
+    knowledge_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     substage_id = _substage_name(substage)
     profile = CONTEXT_PROFILES.get((stage.id, substage_id))
@@ -864,9 +866,14 @@ def build_stage_context(
         ]
         context["current_stage_analysis"] = analysis_data
     if "generated_result" in profile.required_current_outputs:
-        context["current_stage_generated_result"] = (
-            current_generated_result.model_dump(mode="json")
-        )
+        generated_dump = current_generated_result.model_dump(mode="json")
+        if stage.id is StageId.TECHNOLOGY_SELECTION:
+            generated_dump = strip_empty_kb_fields(generated_dump)
+        context["current_stage_generated_result"] = generated_dump
+    if knowledge_context is not None and stage.id is StageId.TECHNOLOGY_SELECTION:
+        # Only runs with a Knowledge Base mode carry this key; baseline contexts
+        # stay exactly as they were before retrieval existed.
+        context["knowledge_base"] = knowledge_context
     return context
 
 

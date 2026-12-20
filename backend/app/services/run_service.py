@@ -63,6 +63,7 @@ def create_run(
     description: str | None = None,
     approval_mode: str | None = None,
     retention_mode: str = "STANDARD",
+    knowledge_mode: str = "baseline",
     provider_name: str | None = None,
     model_identifier: str | None = None,
     operation_id: uuid.UUID | None = None,
@@ -82,6 +83,7 @@ def create_run(
                 description=description,
                 approval_mode=approval_mode,
                 retention_mode=retention_mode,
+                knowledge_mode=knowledge_mode,
                 provider_name=provider_name,
                 model_identifier=model_identifier,
                 operation_id=operation_id,
@@ -128,12 +130,14 @@ def create_run(
             description_id=description_row.id,
             approval_mode=mode,
             retention_mode=retention_mode,
+            knowledge_mode=knowledge_mode,
             config_snapshot={
                 "provider": snapshot_provider,
                 "model": snapshot_model,
                 "base_url": settings.openai_base_url,
                 "approval_mode": mode,
                 "retention_mode": retention_mode,
+                "knowledge_mode": knowledge_mode,
             },
         )
         runs.create_stage_executions(session, run)
@@ -169,6 +173,7 @@ def start_run(
     user_email: str = DEMO_EMAIL,
     approval_mode: str | None = None,
     retention_mode: str = "STANDARD",
+    knowledge_mode: str = "baseline",
     token_budget: TokenBudgetConfig | None = None,
     token_counter: TokenCounter | None = None,
 ) -> RunOutcome:
@@ -182,6 +187,7 @@ def start_run(
         user_id=None,
         approval_mode=approval_mode,
         retention_mode=retention_mode,
+        knowledge_mode=knowledge_mode,
         token_budget=token_budget,
         token_counter=token_counter,
     )
@@ -195,6 +201,7 @@ def start_run_for_user(
     user_id: uuid.UUID,
     approval_mode: str | None = None,
     retention_mode: str = "STANDARD",
+    knowledge_mode: str = "baseline",
     token_budget: TokenBudgetConfig | None = None,
     token_counter: TokenCounter | None = None,
 ) -> RunOutcome:
@@ -208,6 +215,7 @@ def start_run_for_user(
         user_id=user_id,
         approval_mode=approval_mode,
         retention_mode=retention_mode,
+        knowledge_mode=knowledge_mode,
         token_budget=token_budget,
         token_counter=token_counter,
     )
@@ -223,6 +231,7 @@ def _start_run_with_identity(
     user_id: uuid.UUID | None,
     approval_mode: str | None,
     retention_mode: str,
+    knowledge_mode: str,
     token_budget: TokenBudgetConfig | None,
     token_counter: TokenCounter | None,
 ) -> RunOutcome:
@@ -261,6 +270,7 @@ def _start_run_with_identity(
         description=description,
         approval_mode=approval_mode,
         retention_mode=retention_mode,
+        knowledge_mode=knowledge_mode,
         provider_name=provider_name,
         model_identifier=model_identifier,
         operation_id=uuid.uuid4(),

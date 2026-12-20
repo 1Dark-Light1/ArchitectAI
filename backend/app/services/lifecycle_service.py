@@ -34,7 +34,16 @@ from ..db.models import (
     WorkflowStageExecution,
     WorkflowSubstageExecution,
 )
-from ..db.repositories import events, llm, projects, recovery, results, runs, substages
+from ..db.repositories import (
+    events,
+    llm,
+    projects,
+    recovery,
+    results,
+    retrieval_snapshots,
+    runs,
+    substages,
+)
 from ..db.repositories.projects import DEMO_EMAIL
 from ..db.session import session_scope
 from .operation_execution import enqueue_operation, execute_operation_sync
@@ -189,6 +198,9 @@ def invalidate_downstream(
         recovery.supersede_recovery_context(
             session, run_id=run.id, stage_keys=invalidated
         )
+        # The retrieval for a stage depends on the earlier results that just
+        # changed; the next execution builds a fresh snapshot, history stays.
+        retrieval_snapshots.supersede(session, run_id=run.id, stage_keys=invalidated)
     return invalidated
 
 
@@ -333,6 +345,9 @@ def edit_stage_result(
                 isolate_operation=True,
             )
 
+    with session_scope() as session:
+        record = retrieval_snapshots.get_active(session, run_id, stage_key_value)
+        knowledge = retrieval_snapshots.to_snapshot(record) if record else None
     review = revalidate_generated_result(
         provider,
         stage_definition,
@@ -346,6 +361,7 @@ def edit_stage_result(
         usage=usage,
         model_name=getattr(provider, "model", None),
         on_substage_event=on_substage_event,
+        knowledge=knowledge,
     )
     outcome = determine_validation_outcome(stage_definition, review)
 

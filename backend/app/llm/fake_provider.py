@@ -290,9 +290,15 @@ class FakeProvider:
     provider_name = "fake"
     model = "fake-model"
 
-    def __init__(self, fail_on: str | None = None) -> None:
+    def __init__(
+        self, fail_on: str | None = None, knowledge_behavior: str = "honest"
+    ) -> None:
         self.fail_on = fail_on
+        # honest: cite catalog entries that exist in the prompt;
+        # unknown_slug / claim_always: misbehaviours used to test the gate.
+        self.knowledge_behavior = knowledge_behavior
         self.calls: list[str] = []
+        self.prompts: list[str] = []
 
     def complete(self, system_prompt: str, user_prompt: str, *, max_tokens: int) -> str:
         match = _MODEL_RE.search(user_prompt)
@@ -300,10 +306,36 @@ class FakeProvider:
             raise RuntimeError("FakeProvider could not determine the output model.")
         model_name = match.group(1)
         self.calls.append(model_name)
+        self.prompts.append(user_prompt)
         if self.fail_on and model_name == self.fail_on:
             raise RuntimeError(f"FakeProvider injected failure for {model_name}.")
         try:
             payload = _RESPONSES[model_name]
         except KeyError as error:
             raise RuntimeError(f"FakeProvider has no fixture for {model_name}.") from error
+        if model_name == "TechnologySelectionOutput":
+            payload = self._with_knowledge_sources(payload, user_prompt)
         return json.dumps(payload)
+
+    def _with_knowledge_sources(self, payload: dict, user_prompt: str) -> dict:
+        marker = "KNOWLEDGE_BASE_JSON:\n"
+        slugs: dict[str, str] = {}
+        if marker in user_prompt:
+            raw = user_prompt.split(marker, 1)[1].split("\n\n", 1)[0]
+            for entry in json.loads(raw).get("entries", []):
+                slugs[entry["name"].lower()] = entry["slug"]
+                slugs[entry["slug"]] = entry["slug"]
+        if not slugs and self.knowledge_behavior != "claim_always":
+            return payload
+        payload = json.loads(json.dumps(payload))
+        for technology in payload["technologies"]:
+            slug = slugs.get(technology["recommended"].lower())
+            if self.knowledge_behavior == "unknown_slug":
+                technology["source"], technology["kb_slug"] = "knowledge_base", "no-such-entry"
+            elif self.knowledge_behavior == "claim_always":
+                technology["source"], technology["kb_slug"] = "knowledge_base", slug or "react"
+            elif slug:
+                technology["source"], technology["kb_slug"] = "knowledge_base", slug
+            else:
+                technology["source"] = "general_knowledge"
+        return payload

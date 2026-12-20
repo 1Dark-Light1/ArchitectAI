@@ -10,7 +10,18 @@ from typing import Any, Callable, Protocol
 
 from pydantic import BaseModel, ValidationError
 
-from .workflow_definitions import STAGES, StageDefinition, SubstageDefinition
+from .workflow_definitions import (
+    STAGES,
+    StageDefinition,
+    SubstageDefinition,
+    stage_for_knowledge,
+)
+from .workflow_knowledge import (
+    KB_PROMPT_INSTRUCTIONS,
+    RetrievalSnapshot,
+    apply_knowledge_findings,
+    prompt_schema,
+)
 from .workflow_models import (
     ExecutionMetadata,
     FindingSeverity,
@@ -449,12 +460,12 @@ def _prompt_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def _schema_for(model: type[BaseModel]) -> str:
-    return _prompt_json(model.model_json_schema())
+def _schema_for(model: type[BaseModel], with_knowledge: bool = True) -> str:
+    return _prompt_json(prompt_schema(model, with_knowledge))
 
 
-def _enum_guidance(model: type[BaseModel]) -> str:
-    schema = model.model_json_schema()
+def _enum_guidance(model: type[BaseModel], with_knowledge: bool = True) -> str:
+    schema = prompt_schema(model, with_knowledge)
     definitions = schema.get("$defs", {})
     entries: list[str] = []
 
@@ -522,7 +533,15 @@ def _build_substage_prompt(
             "ORIGINAL_PROJECT_DESCRIPTION:\n"
             + context["original_project_description"]
         )
-    enum_guidance = _enum_guidance(substage.output_model)
+    with_knowledge = "knowledge_base" in context
+    if with_knowledge:
+        parts.append(
+            "KNOWLEDGE_BASE_INSTRUCTIONS:\n"
+            + KB_PROMPT_INSTRUCTIONS
+            + "\nKNOWLEDGE_BASE_JSON:\n"
+            + _prompt_json(context["knowledge_base"])
+        )
+    enum_guidance = _enum_guidance(substage.output_model, with_knowledge)
     if enum_guidance:
         parts.append(
             "ALLOWED_ENUM_VALUES (exact and case-sensitive):\n" + enum_guidance
@@ -557,7 +576,8 @@ def _build_substage_prompt(
             + _prompt_json(context["current_stage_generated_result"])
         )
     parts.append(
-        "EXPECTED_OUTPUT_JSON_SCHEMA:\n" + _schema_for(substage.output_model)
+        "EXPECTED_OUTPUT_JSON_SCHEMA:\n"
+        + _schema_for(substage.output_model, with_knowledge)
     )
     return "\n\n".join(parts)
 
@@ -597,6 +617,7 @@ def _run_substage(
     analysis: StageAnalysis | None = None,
     generated_result: WorkflowModel | None = None,
     on_substage_event: Callable[[SubstageEvent], None] | None = None,
+    knowledge: RetrievalSnapshot | None = None,
 ) -> tuple[WorkflowModel, float, list[StructuredResponseAttempt]]:
     started = time.perf_counter()
     attempts: list[StructuredResponseAttempt] = []
@@ -638,6 +659,12 @@ def _run_substage(
                 current_analysis=analysis,
                 current_generated_result=generated_result,
                 caveat_ledger=caveat_ledger,
+                knowledge_context=(
+                    knowledge.to_context()
+                    if knowledge is not None
+                    and stage.id is StageId.TECHNOLOGY_SELECTION
+                    else None
+                ),
             )
             profile = CONTEXT_PROFILES[(stage.id, SubstageName(substage.name))]
             user_prompt = _build_substage_prompt(
@@ -1254,6 +1281,7 @@ def execute_stage(
     usage: WorkflowUsageCollector,
     model_name: str | None,
     on_substage_event: Callable[[SubstageEvent], None] | None = None,
+    knowledge: RetrievalSnapshot | None = None,
 ) -> StageOutcome:
     """Execute analysis -> generation -> validation for one stage.
 
@@ -1283,6 +1311,7 @@ def execute_stage(
             caveat_ledger=caveat_ledger,
         )
 
+    stage = stage_for_knowledge(stage, knowledge is not None)
     relevant_results = {
         dependency: dependency_results[dependency]
         for dependency in stage.dependencies
@@ -1306,6 +1335,7 @@ def execute_stage(
             usage,
             model_name,
             on_substage_event=on_substage_event,
+            knowledge=knowledge,
         )
         if not isinstance(analysis_response, StageAnalysis):
             raise WorkflowExecutionError(
@@ -1334,6 +1364,7 @@ def execute_stage(
             model_name,
             analysis=analysis,
             on_substage_event=on_substage_event,
+            knowledge=knowledge,
         )
         if stage.id is StageId.PROJECT_ANALYSIS:
             if not isinstance(generated_result, ProjectAnalysisOutput):
@@ -1360,6 +1391,7 @@ def execute_stage(
             analysis=analysis,
             generated_result=generated_result,
             on_substage_event=on_substage_event,
+            knowledge=knowledge,
         )
         if not isinstance(review_response, PreliminaryReview):
             raise WorkflowExecutionError(
@@ -1368,6 +1400,8 @@ def execute_stage(
                 "response had an unexpected validation model.",
             )
         review = review_response
+        if stage.id is StageId.TECHNOLOGY_SELECTION:
+            review = apply_knowledge_findings(review, generated_result, knowledge)
         durations.append(duration)
         substage_attempts.append(attempts)
     except WorkflowExecutionError as error:
@@ -1439,6 +1473,7 @@ def revalidate_generated_result(
     usage: WorkflowUsageCollector,
     model_name: str | None,
     on_substage_event: Callable[[SubstageEvent], None] | None = None,
+    knowledge: RetrievalSnapshot | None = None,
 ) -> PreliminaryReview:
     """Run only the validation substage for an already generated result."""
     relevant_results = {
@@ -1460,6 +1495,7 @@ def revalidate_generated_result(
         analysis=analysis,
         generated_result=generated_result,
         on_substage_event=on_substage_event,
+        knowledge=knowledge,
     )
     if not isinstance(review, PreliminaryReview):
         raise WorkflowExecutionError(
@@ -1467,6 +1503,8 @@ def revalidate_generated_result(
             stage.substages[2],
             "response had an unexpected validation model.",
         )
+    if stage.id is StageId.TECHNOLOGY_SELECTION:
+        review = apply_knowledge_findings(review, generated_result, knowledge)
     return review
 
 

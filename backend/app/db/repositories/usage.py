@@ -17,6 +17,26 @@ from ..models import (
 )
 
 
+TOKEN_COUNT_METHOD_MAX_LENGTH = 30  # llm.llm_usage_records.token_count_method
+
+_TOKEN_COUNT_METHOD_CODES = {
+    "tiktoken-o200k_base-approximation": "tiktoken-o200k-approx",
+    "tiktoken-exact-model-chat-estimate": "tiktoken-exact-chat",
+}
+
+
+def persisted_token_count_method(method: str | None) -> str | None:
+    """Fit the counter's ``"<method>:<model>"`` label into the 30-character column.
+
+    The model is already stored through ``model_id``, so only the counting
+    method is kept; long labels use a short code, unknown ones are cut.
+    """
+    if method is None:
+        return None
+    label = method.split(":", 1)[0]
+    return _TOKEN_COUNT_METHOD_CODES.get(label, label)[:TOKEN_COUNT_METHOD_MAX_LENGTH]
+
+
 def create_usage_record(
     session: Session,
     *,
@@ -65,7 +85,7 @@ def create_usage_record(
         estimated_input_tokens=record.estimated_input_tokens,
         cached_input_tokens=record.actual_cached_input_tokens,
         effective_input_limit=record.effective_input_limit,
-        token_count_method=record.token_count_method,
+        token_count_method=persisted_token_count_method(record.token_count_method),
     )
     session.add(row)
     session.flush()

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Type
 
 from pydantic import BaseModel
@@ -268,3 +268,21 @@ STAGES = (
         validation_output_tokens=2800,
     ),
 )
+
+
+# Technology Selection with Knowledge Base context needs room for the extra
+# source/kb_slug fields and the cited rationale (baseline keeps its own limit).
+KNOWLEDGE_GENERATION_MAX_TOKENS = 4000
+
+
+def stage_for_knowledge(stage: StageDefinition, knowledge_active: bool) -> StageDefinition:
+    """The stage definition to execute; unchanged unless a KB context is supplied."""
+    if not knowledge_active or stage.id is not StageId.TECHNOLOGY_SELECTION:
+        return stage
+    substages = tuple(
+        replace(item, max_tokens=max(item.max_tokens, KNOWLEDGE_GENERATION_MAX_TOKENS))
+        if item.name == "generation"
+        else item
+        for item in stage.substages
+    )
+    return replace(stage, substages=substages)

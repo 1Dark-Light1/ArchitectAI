@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from backend.workflow_capabilities import KNOWN_MODEL_LIMITS
@@ -64,20 +64,33 @@ def get_or_create_model(
 def get_or_create_default_configuration(
     session: Session, model: LlmModel
 ) -> LlmConfiguration:
+    # Reuse any active configuration of this model (the default one first).
     existing = session.scalar(
-        select(LlmConfiguration).where(
+        select(LlmConfiguration)
+        .where(
             LlmConfiguration.model_id == model.id,
-            LlmConfiguration.is_default.is_(True),
             LlmConfiguration.is_active.is_(True),
         )
+        .order_by(LlmConfiguration.is_default.desc(), LlmConfiguration.created_at)
+        .limit(1)
     )
     if existing is not None:
         return existing
 
+    # uq_llm_configurations_default allows one active default for the whole
+    # catalog, so a model added later only becomes the default if none exists.
+    default_exists = session.scalar(
+        select(
+            exists().where(
+                LlmConfiguration.is_default.is_(True),
+                LlmConfiguration.is_active.is_(True),
+            )
+        )
+    )
     configuration = LlmConfiguration(
         model_id=model.id,
         name=f"default-{model.model_identifier}"[:150],
-        is_default=True,
+        is_default=not default_exists,
         is_active=True,
     )
     session.add(configuration)

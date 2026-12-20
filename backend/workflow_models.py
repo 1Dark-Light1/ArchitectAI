@@ -164,6 +164,18 @@ class TechnologyChoice(WorkflowModel):
     limitations: list[NonEmptyText] = Field(default_factory=list)
     alternatives: list[TechnologyAlternative] = Field(default_factory=list)
     compatibility_notes: list[NonEmptyText] = Field(default_factory=list)
+    # Only set in Knowledge Base runs (hidden from the baseline prompt schema):
+    # where the recommendation's facts come from, and the catalog entry if any.
+    source: Literal["knowledge_base", "general_knowledge"] | None = None
+    kb_slug: NonEmptyText | None = None
+
+    @model_validator(mode="after")
+    def knowledge_base_source_needs_slug(self):
+        if self.source == "knowledge_base" and not self.kb_slug:
+            raise ValueError("source=knowledge_base requires kb_slug.")
+        if self.source != "knowledge_base" and self.kb_slug:
+            raise ValueError("kb_slug is only allowed with source=knowledge_base.")
+        return self
 
 
 class TechnologySelectionOutput(WorkflowModel):

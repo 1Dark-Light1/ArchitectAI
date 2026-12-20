@@ -14,6 +14,7 @@ from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import JSONResponse
 
 from ... import config
+from ...core import login_throttle
 from ...core.errors import ApiError, error_payload
 from ...core.security import (
     constant_time_equal,
@@ -239,8 +240,21 @@ def login(
     response: Response,
     session: DbSession,
 ) -> TokenResponse:
+    settings = config.get_settings()
+    window = settings.login_failure_window_seconds
+    wait = login_throttle.retry_after(
+        payload.email, settings.login_max_failures, window
+    )
+    if wait:
+        raise ApiError(
+            429,
+            "too_many_attempts",
+            "Too many failed sign-in attempts. Try again later.",
+            {"retry_after_seconds": wait},
+        )
     user = auth_repo.get_user_by_email(session, payload.email)
     if user is None or not verify_password(payload.password, user.password_hash):
+        login_throttle.record_failure(payload.email, window)
         raise ApiError(
             401,
             "invalid_credentials",
@@ -249,6 +263,7 @@ def login(
     if not user.is_active:
         raise ApiError(403, "account_disabled", "This account is disabled.")
 
+    login_throttle.reset(payload.email)
     tokens, refresh_token, csrf_token = _issue_tokens(session, user, request)
     auth_repo.update_last_login(session, user)
     session.commit()
@@ -278,6 +293,12 @@ def refresh(
         session, hash_refresh_token(raw_token)
     )
     if session_row is None:
+        # A rotated/revoked token presented again means it may have been
+        # copied: end every session of that user (grace period for tab races).
+        auth_repo.revoke_user_sessions_on_reuse(
+            session, hash_refresh_token(raw_token), settings.refresh_reuse_grace_seconds
+        )
+        session.commit()
         return _cleared_error(
             401,
             "invalid_refresh_token",

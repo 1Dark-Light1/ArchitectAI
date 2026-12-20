@@ -136,6 +136,26 @@ def revoke_user_sessions(session: Session, user_id: uuid.UUID) -> int:
     return len(rows)
 
 
+def revoke_user_sessions_on_reuse(
+    session: Session, token_hash: str, grace_seconds: int
+) -> bool:
+    """Revoke all sessions of the owner of an already-revoked token.
+
+    A token revoked within ``grace_seconds`` is treated as a concurrent refresh
+    from another tab, not as theft.
+    """
+    row = session.scalar(
+        select(UserSession).where(UserSession.token_hash == token_hash)
+    )
+    if row is None or row.revoked_at is None:
+        return False
+    age = (datetime.now(timezone.utc) - row.revoked_at).total_seconds()
+    if age <= grace_seconds:
+        return False
+    revoke_user_sessions(session, row.user_id)
+    return True
+
+
 def update_last_login(session: Session, user: User) -> None:
     user.last_login_at = datetime.now(timezone.utc)
     session.flush()

@@ -29,6 +29,7 @@ def create_run(
     approval_mode: str,
     config_snapshot: dict,
     retention_mode: str = "STANDARD",
+    knowledge_mode: str = "baseline",
 ) -> WorkflowRun:
     run = WorkflowRun(
         project_id=project_id,
@@ -37,6 +38,7 @@ def create_run(
         approval_mode=approval_mode,
         config_snapshot=config_snapshot,
         retention_mode=retention_mode,
+        knowledge_mode=knowledge_mode,
         status="PENDING",
     )
     session.add(run)

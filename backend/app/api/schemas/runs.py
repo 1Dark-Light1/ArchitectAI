@@ -13,6 +13,7 @@ class RunCreate(BaseModel):
     description: str | None = Field(default=None, min_length=1, max_length=20_000)
     approval_mode: Literal["AUTOMATIC", "MANUAL"] | None = None
     retention_mode: Literal["STANDARD", "EXPERIMENT"] = "STANDARD"
+    knowledge_mode: Literal["baseline", "retrieval", "full_catalog"] = "baseline"
 
 
 class RunAcceptedResponse(BaseModel):
@@ -51,6 +52,7 @@ class RunDetailResponse(BaseModel):
     status: str
     approval_mode: str
     retention_mode: str
+    knowledge_mode: str = "baseline"
     pause_reason: str | None = None
     error_message: str | None = None
     created_at: datetime
@@ -117,3 +119,22 @@ class EventListResponse(BaseModel):
 class CancelResponse(BaseModel):
     run_id: uuid.UUID
     status: str = "CANCELLED"
+
+
+class RetrievalSnapshotResponse(BaseModel):
+    id: uuid.UUID
+    stage_key: str
+    mode: str
+    algorithm_version: str
+    catalog_fingerprint: str
+    content_sha256: str
+    token_estimate: int
+    created_at: datetime
+    superseded_at: datetime | None = None
+    snapshot: dict[str, Any]
+
+
+class RunKnowledgeResponse(BaseModel):
+    run_id: uuid.UUID
+    knowledge_mode: str
+    snapshots: list[RetrievalSnapshotResponse] = Field(default_factory=list)

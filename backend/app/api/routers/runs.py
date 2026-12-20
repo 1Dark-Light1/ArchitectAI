@@ -21,6 +21,7 @@ from ...db.models import (
 )
 from ...db.repositories import operations as operations_repo
 from ...db.repositories import results as results_repo
+from ...db.repositories import retrieval_snapshots as snapshots_repo
 from ...db.repositories import runs as runs_repo
 from ...db.session import session_scope
 from ...services.recovery_service import cancel_run
@@ -38,6 +39,8 @@ from ..dependencies import (
     OwnedRun,
 )
 from ..schemas.runs import (
+    RetrievalSnapshotResponse,
+    RunKnowledgeResponse,
     CancelResponse,
     EventListResponse,
     EventResponse,
@@ -197,6 +200,7 @@ def _run_detail(session, run) -> RunDetailResponse:
         status=run.status,
         approval_mode=run.approval_mode,
         retention_mode=run.retention_mode,
+        knowledge_mode=run.knowledge_mode,
         pause_reason=run.pause_reason,
         error_message=run.error_message,
         created_at=run.created_at,
@@ -204,7 +208,9 @@ def _run_detail(session, run) -> RunDetailResponse:
         completed_at=run.completed_at,
         config={
             key: snapshot.get(key)
-            for key in ("provider", "model", "approval_mode", "retention_mode")
+            for key in (
+                "provider", "model", "approval_mode", "retention_mode", "knowledge_mode",
+            )
         },
         stages=[
             _stage_summary(session, stage, counts.get(stage.id, {}))
@@ -270,6 +276,7 @@ def start_run(
             description=payload.description,
             approval_mode=payload.approval_mode,
             retention_mode=payload.retention_mode,
+            knowledge_mode=payload.knowledge_mode,
             provider_name=provider_name,
             model_identifier=model_identifier,
             operation_id=operation_id,
@@ -423,6 +430,33 @@ def get_run_results(
             )
         )
     return RunResultsResponse(run_id=run.id, status=run.status, stages=payload)
+
+
+@router.get("/runs/{run_id}/knowledge-snapshot", response_model=RunKnowledgeResponse)
+def get_run_knowledge_snapshot(
+    run: OwnedRun,
+    session: DbSession,
+) -> RunKnowledgeResponse:
+    """The Knowledge Base context(s) this run's stages were given (history included)."""
+    return RunKnowledgeResponse(
+        run_id=run.id,
+        knowledge_mode=run.knowledge_mode,
+        snapshots=[
+            RetrievalSnapshotResponse(
+                id=row.id,
+                stage_key=row.stage_key,
+                mode=row.mode,
+                algorithm_version=row.algorithm_version,
+                catalog_fingerprint=row.catalog_fingerprint,
+                content_sha256=row.content_sha256,
+                token_estimate=row.token_estimate,
+                created_at=row.created_at,
+                superseded_at=row.superseded_at,
+                snapshot=dict(row.snapshot),
+            )
+            for row in snapshots_repo.list_for_run(session, run.id)
+        ],
+    )
 
 
 @router.get("/runs/{run_id}/events", response_model=EventListResponse)

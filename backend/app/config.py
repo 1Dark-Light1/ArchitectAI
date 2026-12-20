@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     csrf_cookie_domain: str | None = None
     csrf_header_name: str = "X-CSRF-Token"
     auth_return_refresh_token: bool | None = None
+    login_max_failures: int = 10
+    login_failure_window_seconds: int = 900
+    refresh_reuse_grace_seconds: int = 10
 
     # Runtime
     env: str = "development"

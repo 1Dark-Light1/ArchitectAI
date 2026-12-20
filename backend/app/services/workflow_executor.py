@@ -26,6 +26,7 @@ from backend.workflow_context import (
     resolve_token_counter,
 )
 from backend.workflow_definitions import STAGES
+from backend.workflow_knowledge import KnowledgeMode, RetrievalSnapshot
 from backend.workflow_engine import (
     LLMProvider,
     ProviderCompletion,
@@ -43,8 +44,17 @@ from ..config import get_settings
 from ..db import mapping
 from ..db.fencing import current_fence, execution_fence
 from ..db.models import WorkflowRun, WorkflowStageExecution
-from ..db.repositories import events, llm, recovery, results, runs, substages
+from ..db.repositories import (
+    events,
+    llm,
+    recovery,
+    results,
+    retrieval_snapshots,
+    runs,
+    substages,
+)
 from ..db.session import session_scope
+from .knowledge_retrieval import retrieve as retrieve_knowledge
 from .run_locks import (
     RunBusy,
     acquire_run_command,
@@ -240,6 +250,7 @@ class WorkflowExecutor:
             model_id = model.id
             configuration_id = configuration.id
             project_id = run.project_id
+            knowledge_mode = KnowledgeMode(run.knowledge_mode)
             was_pending = run.status == "PENDING"
             runs.set_run_status(
                 session, run, "RUNNING", mark_started=True, error_message=None
@@ -421,6 +432,9 @@ class WorkflowExecutor:
                     )
                     runs.touch_heartbeat(event_session, event_run)
 
+            knowledge = self._knowledge_snapshot(
+                run_id, key, stage_definition, knowledge_mode, state
+            )
             outcome = execute_stage(
                 provider,
                 stage_definition,
@@ -433,6 +447,7 @@ class WorkflowExecutor:
                 usage=usage,
                 model_name=self.model_name,
                 on_substage_event=on_substage_event,
+                knowledge=knowledge,
             )
 
             with session_scope() as session:
@@ -602,6 +617,49 @@ class WorkflowExecutor:
             )
 
     # -- helpers ------------------------------------------------------------
+    def _knowledge_snapshot(
+        self,
+        run_id: uuid.UUID,
+        stage_key: str,
+        stage_definition,
+        knowledge_mode: KnowledgeMode,
+        state,
+    ) -> RetrievalSnapshot | None:
+        """The stored Knowledge Base context of Technology Selection, if any.
+
+        Baseline runs never reach the catalog.  Otherwise the active snapshot is
+        reused (regeneration, recovery, replay); it is built and stored only the
+        first time, from the approved Project Analysis result.
+        """
+        if (
+            knowledge_mode is KnowledgeMode.BASELINE
+            or stage_definition.id is not StageId.TECHNOLOGY_SELECTION
+        ):
+            return None
+        with session_scope() as session:
+            record = retrieval_snapshots.get_active(session, run_id, stage_key)
+            if record is not None:
+                return retrieval_snapshots.to_snapshot(record)
+            analysis = state.results_by_id[StageId.PROJECT_ANALYSIS].generated_result
+            snapshot = retrieve_knowledge(
+                session, knowledge_mode, analysis, state.project_description
+            )
+            record = retrieval_snapshots.save(session, run_id, stage_key, snapshot)
+            events.log_event(
+                session,
+                run_id=run_id,
+                event_type="KNOWLEDGE_SNAPSHOT_SAVED",
+                description=stage_key,
+                metadata={
+                    "snapshot_id": str(record.id),
+                    "mode": snapshot.mode.value,
+                    "content_sha256": snapshot.content_sha256,
+                    "entries": len(snapshot.entries),
+                    "coverage_gaps": len(snapshot.coverage_gaps),
+                },
+            )
+            return snapshot
+
     def _reset_stage(
         self,
         session,
