@@ -9,6 +9,7 @@ from sqlalchemy.engine import make_url
 
 from backend.app.db.migration_guard import (
     UnsafeMigrationTarget,
+    assert_primary_permission,
     assert_connected_database,
     assert_migration_target_allowed,
 )
@@ -33,7 +34,7 @@ def test_accepts_test_and_e2e_targets() -> None:
     )
 
 
-@pytest.mark.parametrize("url", [WORKING_URL, "postgresql+psycopg://u:p@127.0.0.1:5432/other"])
+@pytest.mark.parametrize("url", ["postgresql+psycopg://u:p@127.0.0.1:5432/other"])
 def test_rejects_non_test_database_url(url: str) -> None:
     with pytest.raises(UnsafeMigrationTarget, match="only"):
         assert_migration_target_allowed(url, environ=_env())
@@ -77,3 +78,48 @@ def test_env_guard_calls_precede_run_migrations() -> None:
 
     offline = source[source.index("def run_migrations_offline") : source.index("def run_migrations_online")]
     assert offline.index("assert_migration_target_allowed") < offline.index("context.run_migrations()")
+
+
+def _primary_env(tmp_path: Path, *, content: bytes = b"PGDMP\x01rest") -> dict[str, str]:
+    backup = tmp_path / "bd.dump"
+    backup.write_bytes(content)
+    return {
+        "ALLOW_PRIMARY_MIGRATION": "1",
+        "MIGRATION_DB_NAME": "architectai_bd",
+        "PRIMARY_BACKUP_PATH": str(backup),
+    }
+
+
+def test_primary_database_needs_its_own_opt_in(tmp_path: Path) -> None:
+    # The test/E2E permission never unlocks the working database.
+    with pytest.raises(UnsafeMigrationTarget, match="ALLOW_PRIMARY_MIGRATION"):
+        assert_migration_target_allowed(
+            WORKING_URL,
+            environ={"ALLOW_TEST_MIGRATIONS": "1", "MIGRATION_DB_NAME": "architectai_bd"},
+        )
+    env = _primary_env(tmp_path)
+    assert assert_migration_target_allowed(WORKING_URL, environ=env).database == "architectai_bd"
+    assert_connected_database(make_url(WORKING_URL), "architectai_bd", environ=env)
+
+
+def test_primary_opt_in_requires_matching_name_and_real_backup(tmp_path: Path) -> None:
+    env = _primary_env(tmp_path)
+    with pytest.raises(UnsafeMigrationTarget, match="MIGRATION_DB_NAME"):
+        assert_primary_permission({**env, "MIGRATION_DB_NAME": "architectai_test"})
+    with pytest.raises(UnsafeMigrationTarget, match="PRIMARY_BACKUP_PATH"):
+        assert_primary_permission({**env, "PRIMARY_BACKUP_PATH": str(tmp_path / "missing")})
+    with pytest.raises(UnsafeMigrationTarget, match="not a pg_dump"):
+        assert_primary_permission(_primary_env(tmp_path, content=b"plain text"))
+
+
+def test_primary_opt_in_keeps_local_host_and_connected_db_checks(tmp_path: Path) -> None:
+    env = _primary_env(tmp_path)
+    with pytest.raises(UnsafeMigrationTarget, match="local"):
+        assert_migration_target_allowed(
+            "postgresql+psycopg://u:p@db.example.com:5432/architectai_bd", environ=env
+        )
+    with pytest.raises(UnsafeMigrationTarget, match="connected to"):
+        assert_connected_database(make_url(WORKING_URL), "architectai_test", environ=env)
+    # A primary opt-in does not unlock test databases either.
+    with pytest.raises(UnsafeMigrationTarget, match="ALLOW_TEST_MIGRATIONS"):
+        assert_migration_target_allowed(TEST_URL, environ=env)

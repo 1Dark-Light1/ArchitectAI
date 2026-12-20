@@ -5,7 +5,8 @@ Revises: 0005
 Create Date: 2026-12-13
 
 This migration is intentionally restricted to the dedicated test/E2E
-databases.  Stage 1 must never touch ``architectai_bd``.
+databases.  ``architectai_bd`` is allowed only through the explicit primary
+opt-in of ``backend.app.db.migration_guard`` (permission + pg_dump backup).
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+
+from backend.app.db.migration_guard import PRIMARY_DATABASE, assert_primary_permission
 
 revision: str = "0006"
 down_revision: str | None = "0005"
@@ -78,6 +81,9 @@ def _current_database(bind) -> str:
 
 def _assert_allowed_database(bind) -> None:
     database = _current_database(bind)
+    if database == PRIMARY_DATABASE:
+        assert_primary_permission()
+        return
     if database not in _ALLOWED_DATABASES:
         raise RuntimeError(
             "Migration 0006 is restricted to architectai_test or "

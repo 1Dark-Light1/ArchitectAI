@@ -1,0 +1,2787 @@
+{
+  "catalog_version": "2026-12-18.1",
+  "categories": [
+    {
+      "name": "Programming Languages",
+      "description": "General-purpose and application programming languages."
+    },
+    {
+      "name": "Frontend",
+      "description": "Frameworks and libraries for building user interfaces in the browser."
+    },
+    {
+      "name": "Backend",
+      "description": "Server-side frameworks for HTTP APIs and web applications."
+    },
+    {
+      "name": "Databases",
+      "description": "Relational, document, key-value and search data stores."
+    },
+    {
+      "name": "Mobile",
+      "description": "Technologies for building mobile applications."
+    },
+    {
+      "name": "Cloud",
+      "description": "Cloud platforms and managed services."
+    },
+    {
+      "name": "Infrastructure",
+      "description": "Containers, orchestration, web servers and infrastructure as code."
+    },
+    {
+      "name": "DevOps",
+      "description": "CI/CD, monitoring and delivery tooling."
+    },
+    {
+      "name": "Testing",
+      "description": "Test frameworks and browser automation."
+    },
+    {
+      "name": "AI/ML",
+      "description": "Machine learning libraries and AI service APIs."
+    }
+  ],
+  "technologies": [
+    {
+      "slug": "python",
+      "name": "Python",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A high-level, dynamically typed general-purpose language with a large standard library.",
+      "use_cases": [
+        "Web back ends",
+        "Data processing and scripting",
+        "Machine learning"
+      ],
+      "features": [],
+      "advantages": [
+        "Readable syntax",
+        "Very large ecosystem",
+        "Strong data and ML libraries"
+      ],
+      "disadvantages": [
+        "Slower raw execution than compiled languages",
+        "Global interpreter lock limits CPU-bound threading"
+      ],
+      "limitations": [
+        "Mobile and browser targets are not first-class"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [
+        "py"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.python.org/3/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Python official documentation",
+          "url": "https://docs.python.org/3/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "typescript",
+      "name": "TypeScript",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A typed superset of JavaScript that compiles to plain JavaScript.",
+      "use_cases": [
+        "Large front-end codebases",
+        "Node.js services",
+        "Shared types between client and server"
+      ],
+      "features": [],
+      "advantages": [
+        "Static typing catches errors early",
+        "Works with the JavaScript ecosystem",
+        "Strong editor tooling"
+      ],
+      "disadvantages": [
+        "Adds a compile step",
+        "Type definitions may be missing or outdated for some packages"
+      ],
+      "limitations": [
+        "Types are erased at runtime, so input still needs runtime validation"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "ts"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.typescriptlang.org/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "7.1.2",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/microsoft/TypeScript/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "TypeScript official documentation",
+          "url": "https://www.typescriptlang.org/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "go",
+      "name": "Go",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A statically typed, compiled language designed for simple, concurrent network services.",
+      "use_cases": [
+        "Network services and APIs",
+        "Command-line tools",
+        "Cloud infrastructure software"
+      ],
+      "features": [],
+      "advantages": [
+        "Fast compilation and a single static binary",
+        "Built-in concurrency primitives",
+        "Small language surface"
+      ],
+      "disadvantages": [
+        "Less expressive generics and error handling than some languages",
+        "Smaller web framework ecosystem"
+      ],
+      "limitations": [
+        "Not aimed at UI or data science work"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "BSD-3-Clause",
+      "aliases": [
+        "golang"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://go.dev/doc/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Go official documentation",
+          "url": "https://go.dev/doc/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "rust",
+      "name": "Rust",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A systems language focused on memory safety without a garbage collector.",
+      "use_cases": [
+        "Performance-critical services",
+        "Systems and embedded software",
+        "WebAssembly modules"
+      ],
+      "features": [],
+      "advantages": [
+        "Memory safety checked at compile time",
+        "High runtime performance",
+        "No garbage-collector pauses"
+      ],
+      "disadvantages": [
+        "Steep learning curve",
+        "Slower compile times"
+      ],
+      "limitations": [
+        "Smaller pool of experienced developers"
+      ],
+      "development_complexity": "VERY_HIGH",
+      "license_type": "Apache-2.0",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://doc.rust-lang.org/book/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.100.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/rust-lang/rust/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Rust official documentation",
+          "url": "https://doc.rust-lang.org/book/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "kotlin",
+      "name": "Kotlin",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A statically typed language for the JVM, Android and other targets.",
+      "use_cases": [
+        "Android applications",
+        "JVM back ends",
+        "Multiplatform shared code"
+      ],
+      "features": [],
+      "advantages": [
+        "Concise syntax with null safety",
+        "Interoperable with Java",
+        "Official Android language"
+      ],
+      "disadvantages": [
+        "Build times can be long",
+        "Smaller back-end community than Java"
+      ],
+      "limitations": [
+        "Best tooling is tied to JetBrains IDEs"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://kotlinlang.org/docs/home.html",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "2.5.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/JetBrains/kotlin/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Kotlin official documentation",
+          "url": "https://kotlinlang.org/docs/home.html",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "javascript",
+      "name": "JavaScript",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "The scripting language of the web, standardized as ECMAScript and also used on servers through runtimes such as Node.js.",
+      "use_cases": [
+        "Browser user interfaces",
+        "Node.js services",
+        "Tooling and scripting"
+      ],
+      "features": [],
+      "advantages": [
+        "Runs in every browser",
+        "Very large ecosystem",
+        "One language for client and server"
+      ],
+      "disadvantages": [
+        "Dynamic typing makes large codebases harder to maintain",
+        "Inconsistent legacy behavior"
+      ],
+      "limitations": [
+        "Type safety needs TypeScript or runtime checks"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [
+        "js",
+        "ecmascript"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://tc39.es/ecma262/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "ECMAScript language specification",
+          "url": "https://tc39.es/ecma262/",
+          "description": null,
+          "last_verified_at": "2026-12-19T03:34:28+00:00"
+        },
+        {
+          "document_type": "GUIDE",
+          "title": "MDN JavaScript documentation",
+          "url": "https://developer.mozilla.org/docs/Web/JavaScript",
+          "description": null,
+          "last_verified_at": "2026-12-19T03:34:28+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "java",
+      "name": "Java",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A statically typed, object-oriented language that runs on the Java Virtual Machine.",
+      "use_cases": [
+        "Enterprise back ends",
+        "Android libraries",
+        "Large long-lived systems"
+      ],
+      "features": [],
+      "advantages": [
+        "Mature ecosystem and tooling",
+        "Strong typing and performance on the JVM",
+        "Large talent pool"
+      ],
+      "disadvantages": [
+        "Verbose compared with newer languages",
+        "Heavier memory footprint than native binaries"
+      ],
+      "limitations": [
+        "Requires a JVM runtime"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [
+        "jdk",
+        "openjdk"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://dev.java/learn/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Dev.java learning resources",
+          "url": "https://dev.java/learn/",
+          "description": null,
+          "last_verified_at": "2026-12-19T03:34:28+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "csharp",
+      "name": "C#",
+      "category": "Programming Languages",
+      "technology_type": "Language",
+      "description": "A statically typed, object-oriented language for the .NET platform.",
+      "use_cases": [
+        "ASP.NET Core back ends",
+        "Desktop and game development",
+        "Cloud services"
+      ],
+      "features": [],
+      "advantages": [
+        "Modern language features",
+        "Strong tooling",
+        "Good performance on .NET"
+      ],
+      "disadvantages": [
+        "Tied to the .NET ecosystem",
+        "Smaller open-source library pool than JavaScript or Python"
+      ],
+      "limitations": [
+        "Requires the .NET runtime"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [
+        "c#",
+        "csharp",
+        "dotnet"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://learn.microsoft.com/dotnet/csharp/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "C# documentation",
+          "url": "https://learn.microsoft.com/dotnet/csharp/",
+          "description": null,
+          "last_verified_at": "2026-12-19T03:34:28+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "react",
+      "name": "React",
+      "category": "Frontend",
+      "technology_type": "Library",
+      "description": "A JavaScript library for building component-based user interfaces.",
+      "use_cases": [
+        "Single-page applications",
+        "Component libraries",
+        "Server-rendered UIs through frameworks"
+      ],
+      "features": [],
+      "advantages": [
+        "Large ecosystem and community",
+        "Component model with reusable UI",
+        "Works with TypeScript"
+      ],
+      "disadvantages": [
+        "Needs extra libraries for routing and data fetching",
+        "Frequent ecosystem churn"
+      ],
+      "limitations": [
+        "Is a view library, not a full framework"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "MIT",
+      "aliases": [
+        "reactjs",
+        "react.js"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://react.dev/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "19.3.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/facebook/react/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "React official documentation",
+          "url": "https://react.dev/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "vue",
+      "name": "Vue",
+      "category": "Frontend",
+      "technology_type": "Framework",
+      "description": "A progressive JavaScript framework for building user interfaces.",
+      "use_cases": [
+        "Single-page applications",
+        "Incremental enhancement of existing pages"
+      ],
+      "features": [],
+      "advantages": [
+        "Gentle learning curve",
+        "Official router and state libraries",
+        "Single-file components"
+      ],
+      "disadvantages": [
+        "Smaller job market than React in some regions",
+        "Plugin quality varies"
+      ],
+      "limitations": [
+        "Large-scale conventions are less prescribed"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [
+        "vue.js",
+        "vuejs"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://vuejs.org/guide/introduction.html",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "3.5.48",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/vuejs/core/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Vue official documentation",
+          "url": "https://vuejs.org/guide/introduction.html",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "angular",
+      "name": "Angular",
+      "category": "Frontend",
+      "technology_type": "Framework",
+      "description": "A TypeScript-based platform and framework for building web applications.",
+      "use_cases": [
+        "Large enterprise front ends",
+        "Applications that need strong conventions"
+      ],
+      "features": [],
+      "advantages": [
+        "Full framework with routing, forms and DI",
+        "Strong typing by default",
+        "Opinionated structure"
+      ],
+      "disadvantages": [
+        "Steeper learning curve",
+        "More boilerplate than lighter libraries"
+      ],
+      "limitations": [
+        "Tied to TypeScript and its own tooling"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": "MIT",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://angular.dev/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "22.3.4",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/angular/angular/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Angular official documentation",
+          "url": "https://angular.dev/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "svelte",
+      "name": "Svelte",
+      "category": "Frontend",
+      "technology_type": "Framework",
+      "description": "A compiler-based UI framework that generates small runtime code.",
+      "use_cases": [
+        "Interactive web applications",
+        "Small bundles"
+      ],
+      "features": [],
+      "advantages": [
+        "Little runtime overhead",
+        "Concise component syntax"
+      ],
+      "disadvantages": [
+        "Smaller ecosystem",
+        "Fewer experienced developers"
+      ],
+      "limitations": [
+        "Fewer ready-made enterprise integrations"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [
+        "sveltekit"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://svelte.dev/docs",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "5.61.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/sveltejs/svelte/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Svelte official documentation",
+          "url": "https://svelte.dev/docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "nextjs",
+      "name": "Next.js",
+      "category": "Frontend",
+      "technology_type": "Framework",
+      "description": "A React framework with routing, server rendering and build tooling.",
+      "use_cases": [
+        "Server-rendered or static React sites",
+        "Full-stack React applications"
+      ],
+      "features": [],
+      "advantages": [
+        "Server-side rendering and static generation",
+        "File-based routing",
+        "Built-in optimizations"
+      ],
+      "disadvantages": [
+        "Tied to React and its conventions",
+        "Hosting features can depend on the platform"
+      ],
+      "limitations": [
+        "Requires a Node.js-compatible runtime for server features"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "MIT",
+      "aliases": [
+        "next",
+        "next.js"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://nextjs.org/docs",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "16.5.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/vercel/next.js/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Next.js official documentation",
+          "url": "https://nextjs.org/docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "fastapi",
+      "name": "FastAPI",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A Python web framework for building APIs with type hints and automatic OpenAPI docs.",
+      "use_cases": [
+        "REST APIs",
+        "Services with request validation",
+        "Async I/O workloads"
+      ],
+      "features": [],
+      "advantages": [
+        "Automatic OpenAPI documentation",
+        "Pydantic validation",
+        "Async support"
+      ],
+      "disadvantages": [
+        "Smaller batteries-included scope than Django",
+        "Younger ecosystem"
+      ],
+      "limitations": [
+        "Admin UI and ORM are not included"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://fastapi.tiangolo.com/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "0.168.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/fastapi/fastapi/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "FastAPI official documentation",
+          "url": "https://fastapi.tiangolo.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "django",
+      "name": "Django",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A high-level Python web framework with an ORM, admin and authentication built in.",
+      "use_cases": [
+        "Content-driven sites",
+        "Data-backed web applications",
+        "Rapid prototyping"
+      ],
+      "features": [],
+      "advantages": [
+        "Batteries included",
+        "Mature ORM and migrations",
+        "Built-in admin"
+      ],
+      "disadvantages": [
+        "Monolithic conventions",
+        "Async support is less central than in newer frameworks"
+      ],
+      "limitations": [
+        "API-first projects usually add extra packages"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "BSD-3-Clause",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.djangoproject.com/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Django official documentation",
+          "url": "https://docs.djangoproject.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "flask",
+      "name": "Flask",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A lightweight Python micro-framework for web applications and APIs.",
+      "use_cases": [
+        "Small services",
+        "Prototypes",
+        "Custom stacks"
+      ],
+      "features": [],
+      "advantages": [
+        "Minimal and flexible",
+        "Easy to learn"
+      ],
+      "disadvantages": [
+        "Needs extensions for ORM, auth and validation",
+        "Structure is left to the developer"
+      ],
+      "limitations": [
+        "No built-in async-first design"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "BSD-3-Clause",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://flask.palletsprojects.com/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "3.1.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/pallets/flask/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Flask official documentation",
+          "url": "https://flask.palletsprojects.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "express",
+      "name": "Express",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A minimal Node.js web framework for HTTP servers and APIs.",
+      "use_cases": [
+        "REST APIs",
+        "Server-rendered sites",
+        "Middleware-based services"
+      ],
+      "features": [],
+      "advantages": [
+        "Minimal and widely used",
+        "Large middleware ecosystem"
+      ],
+      "disadvantages": [
+        "Few built-in conventions",
+        "Callback and middleware patterns can become messy"
+      ],
+      "limitations": [
+        "No built-in validation or ORM"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [
+        "expressjs"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://expressjs.com/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "5.3.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/expressjs/express/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Express official documentation",
+          "url": "https://expressjs.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "nestjs",
+      "name": "NestJS",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A TypeScript Node.js framework with modules, dependency injection and decorators.",
+      "use_cases": [
+        "Structured Node.js back ends",
+        "Microservices"
+      ],
+      "features": [],
+      "advantages": [
+        "Opinionated architecture",
+        "First-class TypeScript",
+        "Rich module ecosystem"
+      ],
+      "disadvantages": [
+        "More boilerplate than Express",
+        "Learning curve for DI concepts"
+      ],
+      "limitations": [
+        "Primarily oriented to TypeScript"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "MIT",
+      "aliases": [
+        "nest"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.nestjs.com/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "12.7.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/nestjs/nest/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "NestJS official documentation",
+          "url": "https://docs.nestjs.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "spring-boot",
+      "name": "Spring Boot",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A Java framework for building production-ready Spring applications with minimal configuration.",
+      "use_cases": [
+        "Enterprise back ends",
+        "Microservices",
+        "REST APIs"
+      ],
+      "features": [],
+      "advantages": [
+        "Large ecosystem",
+        "Production features such as metrics and health checks",
+        "Mature tooling"
+      ],
+      "disadvantages": [
+        "Heavy memory and startup footprint compared with lighter stacks",
+        "Complex configuration surface"
+      ],
+      "limitations": [
+        "Requires a JVM runtime"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "spring"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.spring.io/spring-boot/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "4.2.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/spring-projects/spring-boot/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Spring Boot official documentation",
+          "url": "https://docs.spring.io/spring-boot/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "aspnet-core",
+      "name": "ASP.NET Core",
+      "category": "Backend",
+      "technology_type": "Framework",
+      "description": "A cross-platform .NET framework for web applications and APIs.",
+      "use_cases": [
+        "Enterprise web applications",
+        "High-performance APIs"
+      ],
+      "features": [],
+      "advantages": [
+        "Strong performance",
+        "Integrated tooling and security features",
+        "Cross-platform"
+      ],
+      "disadvantages": [
+        "Tied to the .NET ecosystem",
+        "Smaller open-source library pool than JavaScript"
+      ],
+      "limitations": [
+        "Requires the .NET runtime"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "MIT",
+      "aliases": [
+        "asp.net core",
+        "dotnet"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://learn.microsoft.com/aspnet/core/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "10.0.16",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/dotnet/aspnetcore/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "ASP.NET Core official documentation",
+          "url": "https://learn.microsoft.com/aspnet/core/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "postgresql",
+      "name": "PostgreSQL",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "An open-source object-relational database system with strong SQL support.",
+      "use_cases": [
+        "Transactional applications",
+        "Relational data with JSONB",
+        "Analytical queries on moderate data"
+      ],
+      "features": [],
+      "advantages": [
+        "ACID transactions",
+        "Rich types and JSONB",
+        "Extensible"
+      ],
+      "disadvantages": [
+        "Needs tuning at scale",
+        "Horizontal scaling is not built in"
+      ],
+      "limitations": [
+        "Single-node write scaling"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [
+        "postgres",
+        "psql"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.postgresql.org/docs/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "PostgreSQL official documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "mysql",
+      "name": "MySQL",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "A widely used relational database management system.",
+      "use_cases": [
+        "Web application back ends",
+        "Read-heavy relational workloads"
+      ],
+      "features": [],
+      "advantages": [
+        "Mature and widely supported",
+        "Good tooling and hosting availability"
+      ],
+      "disadvantages": [
+        "Fewer advanced SQL features than some alternatives",
+        "Behavior differs between storage engines and modes"
+      ],
+      "limitations": [
+        "Licensing terms depend on edition"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://dev.mysql.com/doc/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "MySQL official documentation",
+          "url": "https://dev.mysql.com/doc/",
+          "description": null,
+          "last_verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "mongodb",
+      "name": "MongoDB",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "A document-oriented NoSQL database that stores JSON-like documents.",
+      "use_cases": [
+        "Flexible schemas",
+        "Content and catalog data",
+        "Event data"
+      ],
+      "features": [],
+      "advantages": [
+        "Flexible document model",
+        "Horizontal scaling through sharding"
+      ],
+      "disadvantages": [
+        "Weaker relational integrity and joins",
+        "Schema discipline must be enforced by the application"
+      ],
+      "limitations": [
+        "Licensing terms matter for some deployments"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [
+        "mongo"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.mongodb.com/docs/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "MongoDB official documentation",
+          "url": "https://www.mongodb.com/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "redis",
+      "name": "Redis",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "An in-memory data store used as a cache, message broker and key-value database.",
+      "use_cases": [
+        "Caching",
+        "Sessions",
+        "Queues and rate limiting"
+      ],
+      "features": [],
+      "advantages": [
+        "Very low latency",
+        "Simple data structures"
+      ],
+      "disadvantages": [
+        "Dataset size is bounded by memory",
+        "Persistence is secondary to speed"
+      ],
+      "limitations": [
+        "Licensing terms changed over time and should be reviewed"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://redis.io/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "8.12.2",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/redis/redis/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Redis official documentation",
+          "url": "https://redis.io/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "sqlite",
+      "name": "SQLite",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "A serverless, embedded SQL database stored in a single file.",
+      "use_cases": [
+        "Local and embedded storage",
+        "Prototypes and tests"
+      ],
+      "features": [],
+      "advantages": [
+        "No server to run",
+        "Zero configuration",
+        "Small footprint"
+      ],
+      "disadvantages": [
+        "Limited concurrent writes",
+        "No built-in network access"
+      ],
+      "limitations": [
+        "Not suited to multi-node deployments"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://www.sqlite.org/docs.html",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "SQLite official documentation",
+          "url": "https://www.sqlite.org/docs.html",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "elasticsearch",
+      "name": "Elasticsearch",
+      "category": "Databases",
+      "technology_type": "Database",
+      "description": "A distributed search and analytics engine built on Lucene.",
+      "use_cases": [
+        "Full-text search",
+        "Log and event analytics"
+      ],
+      "features": [],
+      "advantages": [
+        "Powerful full-text search",
+        "Horizontal scalability"
+      ],
+      "disadvantages": [
+        "Operationally complex",
+        "Not a primary transactional store"
+      ],
+      "limitations": [
+        "Licensing terms should be reviewed before use"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": null,
+      "aliases": [
+        "elastic"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.elastic.co/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "9.6.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/elastic/elasticsearch/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Elasticsearch official documentation",
+          "url": "https://www.elastic.co/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "react-native",
+      "name": "React Native",
+      "category": "Mobile",
+      "technology_type": "Framework",
+      "description": "A framework for building native mobile apps with React and JavaScript.",
+      "use_cases": [
+        "Cross-platform iOS and Android apps"
+      ],
+      "features": [],
+      "advantages": [
+        "Shared code across platforms",
+        "Familiar to React developers"
+      ],
+      "disadvantages": [
+        "Native modules may be needed",
+        "Upgrades can be demanding"
+      ],
+      "limitations": [
+        "Some platform features require native code"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "MIT",
+      "aliases": [
+        "rn"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://reactnative.dev/docs/getting-started",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "0.89.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/facebook/react-native/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "React Native official documentation",
+          "url": "https://reactnative.dev/docs/getting-started",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "flutter",
+      "name": "Flutter",
+      "category": "Mobile",
+      "technology_type": "Framework",
+      "description": "A UI toolkit using the Dart language to build apps for mobile, web and desktop from one codebase.",
+      "use_cases": [
+        "Cross-platform mobile apps",
+        "Custom-designed UIs"
+      ],
+      "features": [],
+      "advantages": [
+        "Single codebase",
+        "Consistent rendering across platforms"
+      ],
+      "disadvantages": [
+        "Requires learning Dart",
+        "Larger app size than some native apps"
+      ],
+      "limitations": [
+        "Platform-specific features need plugins"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "BSD-3-Clause",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.flutter.dev/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Flutter official documentation",
+          "url": "https://docs.flutter.dev/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "swift",
+      "name": "Swift",
+      "category": "Mobile",
+      "technology_type": "Language",
+      "description": "A compiled language used mainly for Apple platform development.",
+      "use_cases": [
+        "iOS and macOS apps",
+        "Server-side Swift"
+      ],
+      "features": [],
+      "advantages": [
+        "Modern safe language",
+        "First-class Apple platform support"
+      ],
+      "disadvantages": [
+        "Apple-platform focus",
+        "Tooling mostly tied to Xcode"
+      ],
+      "limitations": [
+        "iOS development requires Apple tooling"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "swiftui"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.swift.org/documentation/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "6.4.4",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/swiftlang/swift/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Swift official documentation",
+          "url": "https://www.swift.org/documentation/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "aws",
+      "name": "Amazon Web Services",
+      "category": "Cloud",
+      "technology_type": "Platform",
+      "description": "A broad public cloud platform with compute, storage, database and networking services.",
+      "use_cases": [
+        "Hosting applications",
+        "Managed databases and storage",
+        "Scalable infrastructure"
+      ],
+      "features": [],
+      "advantages": [
+        "Very broad service catalog",
+        "Global infrastructure"
+      ],
+      "disadvantages": [
+        "Complex pricing",
+        "Large surface area to learn"
+      ],
+      "limitations": [
+        "Vendor lock-in with managed services"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": null,
+      "aliases": [
+        "aws"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.aws.amazon.com/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Amazon Web Services official documentation",
+          "url": "https://docs.aws.amazon.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "azure",
+      "name": "Microsoft Azure",
+      "category": "Cloud",
+      "technology_type": "Platform",
+      "description": "Microsoft's public cloud platform for compute, data and application services.",
+      "use_cases": [
+        "Hosting applications",
+        "Integration with Microsoft products"
+      ],
+      "features": [],
+      "advantages": [
+        "Strong Microsoft ecosystem integration",
+        "Broad service catalog"
+      ],
+      "disadvantages": [
+        "Complex pricing",
+        "Large surface area to learn"
+      ],
+      "limitations": [
+        "Vendor lock-in with managed services"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": null,
+      "aliases": [
+        "azure"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://learn.microsoft.com/azure/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Microsoft Azure official documentation",
+          "url": "https://learn.microsoft.com/azure/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "google-cloud",
+      "name": "Google Cloud",
+      "category": "Cloud",
+      "technology_type": "Platform",
+      "description": "Google's public cloud platform for compute, data analytics and machine learning services.",
+      "use_cases": [
+        "Hosting applications",
+        "Data analytics and ML workloads"
+      ],
+      "features": [],
+      "advantages": [
+        "Strong data and ML services",
+        "Managed Kubernetes"
+      ],
+      "disadvantages": [
+        "Smaller service catalog than the largest providers",
+        "Pricing requires careful estimation"
+      ],
+      "limitations": [
+        "Vendor lock-in with managed services"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": null,
+      "aliases": [
+        "gcp"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://cloud.google.com/docs",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Google Cloud official documentation",
+          "url": "https://cloud.google.com/docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "docker",
+      "name": "Docker",
+      "category": "Infrastructure",
+      "technology_type": "Tool",
+      "description": "A platform for building and running applications in containers.",
+      "use_cases": [
+        "Reproducible environments",
+        "Packaging services",
+        "Local development"
+      ],
+      "features": [],
+      "advantages": [
+        "Consistent environments",
+        "Large image ecosystem"
+      ],
+      "disadvantages": [
+        "Adds an operational layer",
+        "Image hygiene and security need attention"
+      ],
+      "limitations": [
+        "Containers share the host kernel"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "moby"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.docker.com/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "29.10.2",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/moby/moby/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Docker official documentation",
+          "url": "https://docs.docker.com/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "kubernetes",
+      "name": "Kubernetes",
+      "category": "Infrastructure",
+      "technology_type": "Platform",
+      "description": "An open-source system for automating deployment, scaling and management of containers.",
+      "use_cases": [
+        "Container orchestration",
+        "Multi-service deployments"
+      ],
+      "features": [],
+      "advantages": [
+        "Declarative deployment and scaling",
+        "Large ecosystem"
+      ],
+      "disadvantages": [
+        "High operational complexity",
+        "Overkill for small applications"
+      ],
+      "limitations": [
+        "Requires container expertise"
+      ],
+      "development_complexity": "VERY_HIGH",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "k8s"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://kubernetes.io/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.38.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/kubernetes/kubernetes/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Kubernetes official documentation",
+          "url": "https://kubernetes.io/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "nginx",
+      "name": "NGINX",
+      "category": "Infrastructure",
+      "technology_type": "Tool",
+      "description": "A web server, reverse proxy and load balancer.",
+      "use_cases": [
+        "Reverse proxy",
+        "Static file serving",
+        "TLS termination"
+      ],
+      "features": [],
+      "advantages": [
+        "High performance",
+        "Low resource use"
+      ],
+      "disadvantages": [
+        "Configuration syntax has a learning curve",
+        "Some features are in commercial editions"
+      ],
+      "limitations": [
+        "Dynamic configuration is limited"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "BSD-2-Clause",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://nginx.org/en/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.31.11",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/nginx/nginx/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "NGINX official documentation",
+          "url": "https://nginx.org/en/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "terraform",
+      "name": "Terraform",
+      "category": "Infrastructure",
+      "technology_type": "Tool",
+      "description": "An infrastructure-as-code tool for provisioning cloud and on-premises resources.",
+      "use_cases": [
+        "Reproducible cloud infrastructure",
+        "Multi-cloud provisioning"
+      ],
+      "features": [],
+      "advantages": [
+        "Declarative infrastructure",
+        "Large provider ecosystem"
+      ],
+      "disadvantages": [
+        "State management needs care",
+        "Licensing terms should be reviewed"
+      ],
+      "limitations": [
+        "Learning curve for module design"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://developer.hashicorp.com/terraform/docs",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.17.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/hashicorp/terraform/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Terraform official documentation",
+          "url": "https://developer.hashicorp.com/terraform/docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "github-actions",
+      "name": "GitHub Actions",
+      "category": "DevOps",
+      "technology_type": "Service",
+      "description": "A CI/CD and workflow automation service integrated with GitHub repositories.",
+      "use_cases": [
+        "Continuous integration",
+        "Release automation"
+      ],
+      "features": [],
+      "advantages": [
+        "Tight GitHub integration",
+        "Large marketplace of actions"
+      ],
+      "disadvantages": [
+        "Tied to GitHub",
+        "Usage limits depend on plan"
+      ],
+      "limitations": [
+        "Hosted runners have resource limits"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [
+        "gha"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.github.com/actions",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "GitHub Actions official documentation",
+          "url": "https://docs.github.com/actions",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "gitlab-ci",
+      "name": "GitLab CI/CD",
+      "category": "DevOps",
+      "technology_type": "Service",
+      "description": "The CI/CD system built into GitLab.",
+      "use_cases": [
+        "Continuous integration and delivery",
+        "Self-hosted pipelines"
+      ],
+      "features": [],
+      "advantages": [
+        "Integrated with GitLab",
+        "Flexible pipeline definitions"
+      ],
+      "disadvantages": [
+        "Tied to GitLab",
+        "Pipeline syntax has a learning curve"
+      ],
+      "limitations": [
+        "Runner capacity must be managed when self-hosted"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": null,
+      "aliases": [
+        "gitlab"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.gitlab.com/ci/",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "GitLab CI/CD official documentation",
+          "url": "https://docs.gitlab.com/ci/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "prometheus",
+      "name": "Prometheus",
+      "category": "DevOps",
+      "technology_type": "Tool",
+      "description": "An open-source monitoring system with a time-series database and alerting.",
+      "use_cases": [
+        "Service metrics",
+        "Alerting"
+      ],
+      "features": [],
+      "advantages": [
+        "Pull-based metrics model",
+        "Strong Kubernetes integration"
+      ],
+      "disadvantages": [
+        "Not designed for long-term storage by default",
+        "Needs separate tooling for dashboards"
+      ],
+      "limitations": [
+        "Single-node storage"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://prometheus.io/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "3.17.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/prometheus/prometheus/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Prometheus official documentation",
+          "url": "https://prometheus.io/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "grafana",
+      "name": "Grafana",
+      "category": "DevOps",
+      "technology_type": "Tool",
+      "description": "A dashboard and visualization platform for metrics, logs and traces.",
+      "use_cases": [
+        "Operational dashboards",
+        "Observability"
+      ],
+      "features": [],
+      "advantages": [
+        "Many data-source integrations",
+        "Flexible dashboards"
+      ],
+      "disadvantages": [
+        "Dashboards need maintenance",
+        "Licensing terms should be reviewed"
+      ],
+      "limitations": [
+        "Visualization only; storage is external"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "AGPL-3.0",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://grafana.com/docs/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "13.4.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/grafana/grafana/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Grafana official documentation",
+          "url": "https://grafana.com/docs/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "pytest",
+      "name": "pytest",
+      "category": "Testing",
+      "technology_type": "Framework",
+      "description": "A Python testing framework with fixtures and plugins.",
+      "use_cases": [
+        "Unit and integration tests in Python"
+      ],
+      "features": [],
+      "advantages": [
+        "Simple test syntax",
+        "Powerful fixtures",
+        "Rich plugin ecosystem"
+      ],
+      "disadvantages": [
+        "Fixture magic can obscure behavior",
+        "Plugins vary in quality"
+      ],
+      "limitations": [
+        "Python only"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://docs.pytest.org/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "9.2.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/pytest-dev/pytest/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "pytest official documentation",
+          "url": "https://docs.pytest.org/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "jest",
+      "name": "Jest",
+      "category": "Testing",
+      "technology_type": "Framework",
+      "description": "A JavaScript testing framework with built-in mocking and assertions.",
+      "use_cases": [
+        "Unit tests for JavaScript and TypeScript"
+      ],
+      "features": [],
+      "advantages": [
+        "Batteries included",
+        "Snapshot testing"
+      ],
+      "disadvantages": [
+        "Slower than some newer runners",
+        "ESM support needs configuration"
+      ],
+      "limitations": [
+        "Browser testing needs additional setup"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://jestjs.io/docs/getting-started",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "30.5.2",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/jestjs/jest/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Jest official documentation",
+          "url": "https://jestjs.io/docs/getting-started",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "vitest",
+      "name": "Vitest",
+      "category": "Testing",
+      "technology_type": "Framework",
+      "description": "A Vite-native test runner with a Jest-compatible API.",
+      "use_cases": [
+        "Unit tests in Vite projects"
+      ],
+      "features": [],
+      "advantages": [
+        "Fast",
+        "Shares the Vite configuration"
+      ],
+      "disadvantages": [
+        "Younger than Jest",
+        "Best fit is Vite-based projects"
+      ],
+      "limitations": [
+        "Browser-mode features are still evolving"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "MIT",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://vitest.dev/guide/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "5.1.2",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/vitest-dev/vitest/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Vitest official documentation",
+          "url": "https://vitest.dev/guide/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "playwright",
+      "name": "Playwright",
+      "category": "Testing",
+      "technology_type": "Framework",
+      "description": "A browser automation and end-to-end testing framework.",
+      "use_cases": [
+        "End-to-end tests",
+        "Cross-browser automation"
+      ],
+      "features": [],
+      "advantages": [
+        "Cross-browser support",
+        "Auto-waiting"
+      ],
+      "disadvantages": [
+        "Tests can be slow and flaky if poorly written",
+        "Browser binaries add size"
+      ],
+      "limitations": [
+        "Requires browser installation"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [],
+      "info_status": "DRAFT",
+      "source_url": "https://playwright.dev/docs/intro",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.66.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/microsoft/playwright/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Playwright official documentation",
+          "url": "https://playwright.dev/docs/intro",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "junit",
+      "name": "JUnit",
+      "category": "Testing",
+      "technology_type": "Framework",
+      "description": "The standard testing framework for Java and the JVM.",
+      "use_cases": [
+        "Unit tests for Java and Kotlin"
+      ],
+      "features": [],
+      "advantages": [
+        "Standard for the JVM",
+        "Wide IDE and build-tool support"
+      ],
+      "disadvantages": [
+        "Verbose compared with some alternatives"
+      ],
+      "limitations": [
+        "JVM only"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "EPL-2.0",
+      "aliases": [
+        "junit5"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://junit.org/junit5/docs/current/user-guide/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "6.1.3",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/junit-team/junit5/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "JUnit official documentation",
+          "url": "https://junit.org/junit5/docs/current/user-guide/",
+          "description": null,
+          "last_verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "pytorch",
+      "name": "PyTorch",
+      "category": "AI/ML",
+      "technology_type": "Library",
+      "description": "A machine learning framework for tensor computation and deep neural networks.",
+      "use_cases": [
+        "Deep learning research",
+        "Model training and inference"
+      ],
+      "features": [],
+      "advantages": [
+        "Dynamic computation graphs",
+        "Large research community"
+      ],
+      "disadvantages": [
+        "GPU setups add complexity",
+        "Deployment tooling needs extra work"
+      ],
+      "limitations": [
+        "Hardware requirements depend heavily on model size"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": null,
+      "aliases": [
+        "torch"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://pytorch.org/docs/stable/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "2.16.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/pytorch/pytorch/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "PyTorch official documentation",
+          "url": "https://pytorch.org/docs/stable/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "tensorflow",
+      "name": "TensorFlow",
+      "category": "AI/ML",
+      "technology_type": "Library",
+      "description": "A machine learning platform for building and deploying models.",
+      "use_cases": [
+        "Model training and production inference"
+      ],
+      "features": [],
+      "advantages": [
+        "Mature deployment tooling",
+        "Broad platform support"
+      ],
+      "disadvantages": [
+        "Steeper learning curve for some APIs",
+        "Less favored in recent research"
+      ],
+      "limitations": [
+        "Hardware requirements depend heavily on model size"
+      ],
+      "development_complexity": "HIGH",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "tf"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://www.tensorflow.org/api_docs",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "2.22.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/tensorflow/tensorflow/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "TensorFlow official documentation",
+          "url": "https://www.tensorflow.org/api_docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "scikit-learn",
+      "name": "scikit-learn",
+      "category": "AI/ML",
+      "technology_type": "Library",
+      "description": "A Python library for classical machine learning.",
+      "use_cases": [
+        "Classification, regression and clustering",
+        "Feature preprocessing"
+      ],
+      "features": [],
+      "advantages": [
+        "Consistent API",
+        "Good documentation"
+      ],
+      "disadvantages": [
+        "Not designed for deep learning",
+        "Limited GPU support"
+      ],
+      "limitations": [
+        "Best for tabular and moderate-size data"
+      ],
+      "development_complexity": "LOW",
+      "license_type": "BSD-3-Clause",
+      "aliases": [
+        "sklearn"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://scikit-learn.org/stable/",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "1.10.0",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/scikit-learn/scikit-learn/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "scikit-learn official documentation",
+          "url": "https://scikit-learn.org/stable/",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "transformers",
+      "name": "Hugging Face Transformers",
+      "category": "AI/ML",
+      "technology_type": "Library",
+      "description": "A library of pretrained transformer models and tooling for NLP and other tasks.",
+      "use_cases": [
+        "Using pretrained models",
+        "Fine-tuning"
+      ],
+      "features": [],
+      "advantages": [
+        "Large model hub",
+        "Unified API across models"
+      ],
+      "disadvantages": [
+        "Models can require substantial hardware",
+        "Model licenses vary"
+      ],
+      "limitations": [
+        "Hardware requirements depend on the chosen model"
+      ],
+      "development_complexity": "MEDIUM",
+      "license_type": "Apache-2.0",
+      "aliases": [
+        "huggingface"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://huggingface.co/docs/transformers",
+      "last_verified_at": null,
+      "versions": [
+        {
+          "version_number": "5.27.1",
+          "release_date": null,
+          "end_of_support_date": null,
+          "is_recommended": true,
+          "is_deprecated": false,
+          "source_url": "https://github.com/huggingface/transformers/releases/latest",
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "Hugging Face Transformers official documentation",
+          "url": "https://huggingface.co/docs/transformers",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    },
+    {
+      "slug": "openai-api",
+      "name": "OpenAI API",
+      "category": "AI/ML",
+      "technology_type": "Service",
+      "description": "A hosted API for accessing OpenAI language and other models.",
+      "use_cases": [
+        "Text generation",
+        "Structured extraction",
+        "Assistants"
+      ],
+      "features": [],
+      "advantages": [
+        "No model hosting required",
+        "Fast to integrate"
+      ],
+      "disadvantages": [
+        "Per-token cost",
+        "Data leaves your infrastructure"
+      ],
+      "limitations": [
+        "Depends on provider availability and terms"
+      ],
+      "development_complexity": "LOW",
+      "license_type": null,
+      "aliases": [
+        "openai"
+      ],
+      "info_status": "DRAFT",
+      "source_url": "https://platform.openai.com/docs",
+      "last_verified_at": null,
+      "versions": [],
+      "documentation": [
+        {
+          "document_type": "OFFICIAL_DOCUMENTATION",
+          "title": "OpenAI API official documentation",
+          "url": "https://platform.openai.com/docs",
+          "description": null,
+          "last_verified_at": "2026-12-18T21:10:10+00:00"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source": "react",
+      "target": "vue",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "react and vue cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "react",
+      "target": "angular",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "react and angular cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "react",
+      "target": "svelte",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "react and svelte cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "vue",
+      "target": "angular",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "vue and angular cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "fastapi",
+      "target": "flask",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "fastapi and flask cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "fastapi",
+      "target": "django",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "fastapi and django cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "flask",
+      "target": "django",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "flask and django cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "express",
+      "target": "nestjs",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "express and nestjs cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "postgresql",
+      "target": "mysql",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "postgresql and mysql cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "jest",
+      "target": "vitest",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "jest and vitest cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "pytorch",
+      "target": "tensorflow",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "pytorch and tensorflow cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "github-actions",
+      "target": "gitlab-ci",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "github-actions and gitlab-ci cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "aws",
+      "target": "azure",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "aws and azure cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "aws",
+      "target": "google-cloud",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "aws and google-cloud cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "azure",
+      "target": "google-cloud",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "azure and google-cloud cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "react-native",
+      "target": "flutter",
+      "relation_type": "ALTERNATIVE_TO",
+      "compatibility_level": null,
+      "description": "react-native and flutter cover the same role in a stack.",
+      "source_url": null
+    },
+    {
+      "source": "nextjs",
+      "target": "react",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "Next.js is built on React.",
+      "source_url": null
+    },
+    {
+      "source": "django",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "Django is a Python framework.",
+      "source_url": null
+    },
+    {
+      "source": "flask",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "Flask is a Python framework.",
+      "source_url": null
+    },
+    {
+      "source": "fastapi",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "FastAPI is a Python framework.",
+      "source_url": null
+    },
+    {
+      "source": "nestjs",
+      "target": "typescript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "NestJS is written for TypeScript (JavaScript is also supported).",
+      "source_url": null
+    },
+    {
+      "source": "react-native",
+      "target": "react",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "React Native uses React.",
+      "source_url": null
+    },
+    {
+      "source": "pytest",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "pytest tests Python code.",
+      "source_url": null
+    },
+    {
+      "source": "scikit-learn",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "scikit-learn is a Python library.",
+      "source_url": null
+    },
+    {
+      "source": "pytorch",
+      "target": "python",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "PyTorch has a Python-first API.",
+      "source_url": null
+    },
+    {
+      "source": "tensorflow",
+      "target": "python",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "TensorFlow has a Python API.",
+      "source_url": null
+    },
+    {
+      "source": "transformers",
+      "target": "python",
+      "relation_type": "REQUIRES",
+      "compatibility_level": "FULL",
+      "description": "Transformers is a Python library.",
+      "source_url": null
+    },
+    {
+      "source": "fastapi",
+      "target": "postgresql",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "FastAPI services commonly use PostgreSQL via SQLAlchemy.",
+      "source_url": null
+    },
+    {
+      "source": "django",
+      "target": "postgresql",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Django supports PostgreSQL as a database backend.",
+      "source_url": null
+    },
+    {
+      "source": "docker",
+      "target": "kubernetes",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Kubernetes runs container images such as those built with Docker.",
+      "source_url": null
+    },
+    {
+      "source": "prometheus",
+      "target": "grafana",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Grafana can use Prometheus as a data source.",
+      "source_url": null
+    },
+    {
+      "source": "react",
+      "target": "typescript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "React supports TypeScript.",
+      "source_url": null
+    },
+    {
+      "source": "nextjs",
+      "target": "typescript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Next.js supports TypeScript.",
+      "source_url": null
+    },
+    {
+      "source": "playwright",
+      "target": "typescript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Playwright supports TypeScript.",
+      "source_url": null
+    },
+    {
+      "source": "vitest",
+      "target": "react",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Vitest can test React components.",
+      "source_url": null
+    },
+    {
+      "source": "jest",
+      "target": "react",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Jest can test React components.",
+      "source_url": null
+    },
+    {
+      "source": "transformers",
+      "target": "pytorch",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Transformers models run on PyTorch.",
+      "source_url": null
+    },
+    {
+      "source": "typescript",
+      "target": "javascript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "TypeScript compiles to JavaScript.",
+      "source_url": null
+    },
+    {
+      "source": "express",
+      "target": "javascript",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Express is a JavaScript framework for Node.js.",
+      "source_url": null
+    },
+    {
+      "source": "spring-boot",
+      "target": "java",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Spring Boot applications are commonly written in Java (Kotlin is also supported).",
+      "source_url": null
+    },
+    {
+      "source": "junit",
+      "target": "java",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "JUnit tests Java code and other JVM languages.",
+      "source_url": null
+    },
+    {
+      "source": "kotlin",
+      "target": "java",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "Kotlin interoperates with Java on the JVM.",
+      "source_url": null
+    },
+    {
+      "source": "aspnet-core",
+      "target": "csharp",
+      "relation_type": "COMPATIBLE_WITH",
+      "compatibility_level": "FULL",
+      "description": "ASP.NET Core applications are commonly written in C#.",
+      "source_url": null
+    }
+  ]
+}

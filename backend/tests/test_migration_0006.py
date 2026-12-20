@@ -9,21 +9,26 @@ from __future__ import annotations
 import importlib.util
 import os
 import uuid
-from pathlib import Path
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from dotenv import dotenv_values
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
+from backend.app.db.migration_guard import UnsafeMigrationTarget
 from backend.app.db.repositories import operations as operations_repo
 from backend.app.db.repositories import projects as projects_repo
 from backend.app.db.session import get_engine, session_scope
 from backend.tests.database_guard import resolve_safe_database_url
+from backend.tests.migration_helpers import (
+    ROOT,
+    alembic_config,
+    assert_test_database_at,
+    head_revision,
+    known_revisions,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
 REHEARSAL = os.environ.get("RUN_MIGRATION_0006_REHEARSAL") == "1"
 
 
@@ -34,7 +39,7 @@ def _assert_test_database() -> None:
             text("select version_num from public.alembic_version")
         ).scalar_one()
     assert database == "architectai_test", f"Unexpected database: {database!r}"
-    assert revision == "0006", f"Unexpected revision: {revision!r}"
+    assert revision == head_revision(), f"Unexpected revision: {revision!r}"
 
 
 def _column() -> dict:
@@ -119,12 +124,6 @@ def _index_columns(index_name: str) -> list[str]:
                 {"name": index_name},
             ).scalars()
         )
-
-
-def _alembic_config() -> Config:
-    config = Config(str(ROOT / "alembic.ini"))
-    config.set_main_option("script_location", str(ROOT / "alembic"))
-    return config
 
 
 def _migration_module():
@@ -447,12 +446,71 @@ def test_partial_unique_indexes_enforce_operation_and_legacy_keys() -> None:
 def test_downgrade_requires_maintenance_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # A downgrade from head is refused by the newest revision's guard first;
+    # the 0006 guard itself is covered by the next test.
     monkeypatch.delenv("ALLOW_DESTRUCTIVE_DOWNGRADE", raising=False)
     _assert_test_database()
     with pytest.raises(RuntimeError, match="maintenance"):
-        command.downgrade(_alembic_config(), "0005")
-    _assert_test_database_at("0006")
+        command.downgrade(alembic_config(), "0005")
+    assert_test_database_at(head_revision())
     assert _indexes()["workflow.uq_substage_operation_attempt"]["valid"]
+
+
+def test_0006_downgrade_guard_itself_requires_maintenance_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _migration_module()
+    monkeypatch.delenv("ALLOW_DESTRUCTIVE_DOWNGRADE", raising=False)
+    with pytest.raises(RuntimeError, match="Refusing to downgrade 0006"):
+        module._require_maintenance_mode()
+    monkeypatch.setenv("ALLOW_DESTRUCTIVE_DOWNGRADE", "1")
+    module._require_maintenance_mode()  # permitted when explicitly enabled
+
+
+def test_0006_database_guard_needs_primary_opt_in_for_working_db(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    module = _migration_module()
+
+    class _Bind:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def execute(self, _statement):
+            name = self.name
+
+            class _Result:
+                def scalar_one(self) -> str:
+                    return name
+
+            return _Result()
+
+    for name in ("architectai_test", "architectai_e2e"):
+        module._assert_allowed_database(_Bind(name))  # unchanged test/E2E path
+    with pytest.raises(RuntimeError, match="restricted"):
+        module._assert_allowed_database(_Bind("other"))
+
+    working = _Bind("architectai_bd")
+    for variable in ("ALLOW_PRIMARY_MIGRATION", "PRIMARY_BACKUP_PATH"):
+        monkeypatch.delenv(variable, raising=False)
+    with pytest.raises(UnsafeMigrationTarget, match="ALLOW_PRIMARY_MIGRATION"):
+        module._assert_allowed_database(working)  # off by default
+    monkeypatch.setenv("ALLOW_PRIMARY_MIGRATION", "1")
+    monkeypatch.setenv("MIGRATION_DB_NAME", "architectai_test")
+    with pytest.raises(UnsafeMigrationTarget, match="MIGRATION_DB_NAME"):
+        module._assert_allowed_database(working)
+    monkeypatch.setenv("MIGRATION_DB_NAME", "architectai_bd")
+    with pytest.raises(UnsafeMigrationTarget, match="PRIMARY_BACKUP_PATH"):
+        module._assert_allowed_database(working)
+    fake = tmp_path / "not-a-dump.sql"
+    fake.write_text("-- plain SQL, not pg_dump custom format")
+    monkeypatch.setenv("PRIMARY_BACKUP_PATH", str(fake))
+    with pytest.raises(UnsafeMigrationTarget, match="custom-format"):
+        module._assert_allowed_database(working)
+    backup = tmp_path / "bd.dump"
+    backup.write_bytes(b"PGDMP-backup")
+    monkeypatch.setenv("PRIMARY_BACKUP_PATH", str(backup))
+    module._assert_allowed_database(working)  # all three conditions met
 
 
 def test_downgrade_guard_rejects_duplicate_legacy_keys(
@@ -470,13 +528,13 @@ def test_downgrade_guard_rejects_duplicate_legacy_keys(
 
     monkeypatch.setenv("ALLOW_DESTRUCTIVE_DOWNGRADE", "1")
     with pytest.raises(RuntimeError, match="duplicate legacy"):
-        command.downgrade(_alembic_config(), "0005")
+        command.downgrade(alembic_config(), "0005")
 
-    _assert_test_database_at("0006")
+    assert_test_database_at(head_revision())
     assert _indexes()["workflow.uq_substage_operation_attempt"]["valid"]
 
 
-def test_orm_metadata_matches_0006_schema() -> None:
+def test_orm_metadata_matches_head_schema() -> None:
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
 
@@ -516,9 +574,9 @@ def test_stage1_e2e_schema_readonly() -> None:
             assert connection.execute(
                 text("select current_database()")
             ).scalar_one() == "architectai_e2e"
-            assert connection.execute(
+            e2e_revision = connection.execute(
                 text("select version_num from public.alembic_version")
-            ).scalar_one() == "0006"
+            ).scalar_one()
             columns = set(
                 connection.execute(
                     text(
@@ -552,6 +610,16 @@ def test_stage1_e2e_schema_readonly() -> None:
     finally:
         engine.dispose()
 
+    # The 0006 schema checks above hold at every later revision. The revision
+    # itself must be a known one; being behind head only means the E2E database
+    # still has to be migrated by its owner (``migrate_stage1 --role e2e``).
+    assert e2e_revision in known_revisions(), f"Unknown revision: {e2e_revision!r}"
+    if e2e_revision != head_revision():
+        pytest.skip(
+            f"architectai_e2e is at {e2e_revision}, head is {head_revision()}: "
+            "run `python -m backend.scripts.migrate_stage1 --role e2e`."
+        )
+
 
 @pytest.mark.skipif(not REHEARSAL, reason="set RUN_MIGRATION_0006_REHEARSAL=1")
 def test_stage1_downgrade_upgrade_rehearsal(
@@ -559,13 +627,18 @@ def test_stage1_downgrade_upgrade_rehearsal(
 ) -> None:
     monkeypatch.setenv("ALLOW_DESTRUCTIVE_DOWNGRADE", "1")
     _assert_test_database()
-    config = _alembic_config()
+    config = alembic_config()
 
-    command.downgrade(config, "0005")
-    _assert_test_database_at("0005")
+    try:
+        command.downgrade(config, "0005")
+        assert_test_database_at("0005")
 
-    command.upgrade(config, "0006")
-    _assert_test_database_at("0006")
+        command.upgrade(config, "0006")
+        assert_test_database_at("0006")
+    finally:
+        # Later revisions (and later tests) expect the database at head.
+        command.upgrade(config, "head")
+    assert_test_database_at(head_revision())
 
     # The schema assertions above cover the upgraded shape; this test only
     # proves the guarded downgrade/upgrade path is repeatable on a clean DB.
@@ -577,89 +650,82 @@ def test_stage1_legacy_backfill_and_partial_steps(
 ) -> None:
     monkeypatch.setenv("ALLOW_DESTRUCTIVE_DOWNGRADE", "1")
     _assert_test_database()
-    config = _alembic_config()
+    config = alembic_config()
+    try:
+        command.downgrade(config, "0005")
+        assert_test_database_at("0005")
 
-    command.downgrade(config, "0005")
-    _assert_test_database_at("0005")
+        _, stage_id = _seed_run_stage()
+        row_ids = [uuid.uuid4(), uuid.uuid4()]
+        with get_engine().begin() as connection:
+            for row_id, key in zip(row_ids, ("ANALYSIS", "GENERATION")):
+                connection.execute(
+                    text(
+                        "insert into workflow.workflow_substage_executions "
+                        "(id, stage_execution_id, substage_key, "
+                        "execution_revision, attempt_number, status) "
+                        "values (:id, :stage_id, :key, 1, 1, 'COMPLETED')"
+                    ),
+                    {"id": row_id, "stage_id": stage_id, "key": key},
+                )
 
-    _, stage_id = _seed_run_stage()
-    row_ids = [uuid.uuid4(), uuid.uuid4()]
-    with get_engine().begin() as connection:
-        for row_id, key in zip(row_ids, ("ANALYSIS", "GENERATION")):
+        # Simulate a partially applied 0006: add only the new columns/defaults
+        # and backfill one of the two rows. The migration must finish the rest.
+        with get_engine().begin() as connection:
             connection.execute(
                 text(
-                    "insert into workflow.workflow_substage_executions "
-                    "(id, stage_execution_id, substage_key, "
-                    "execution_revision, attempt_number, status) "
-                    "values (:id, :stage_id, :key, 1, 1, 'COMPLETED')"
+                    "alter table workflow.workflow_substage_executions "
+                    "add column execution_attempt integer"
+                )
+            )
+            connection.execute(
+                text(
+                    "alter table workflow.workflow_substage_executions "
+                    "alter column execution_attempt set default 1"
+                )
+            )
+            connection.execute(
+                text(
+                    "alter table workflow.workflow_substage_executions "
+                    "add column provider_attempt_id uuid"
+                )
+            )
+            connection.execute(
+                text(
+                    "alter table workflow.workflow_substage_executions "
+                    "alter column provider_attempt_id set default gen_random_uuid()"
+                )
+            )
+            connection.execute(
+                text(
+                    "update workflow.workflow_substage_executions "
+                    "set execution_attempt = 1, provider_attempt_id = gen_random_uuid() "
+                    "where id = :id"
                 ),
-                {"id": row_id, "stage_id": stage_id, "key": key},
+                {"id": row_ids[0]},
             )
 
-    # Simulate a partially applied 0006: add only the new columns/defaults
-    # and backfill one of the two rows. The migration must finish the rest.
-    with get_engine().begin() as connection:
-        connection.execute(
-            text(
-                "alter table workflow.workflow_substage_executions "
-                "add column execution_attempt integer"
-            )
-        )
-        connection.execute(
-            text(
-                "alter table workflow.workflow_substage_executions "
-                "alter column execution_attempt set default 1"
-            )
-        )
-        connection.execute(
-            text(
-                "alter table workflow.workflow_substage_executions "
-                "add column provider_attempt_id uuid"
-            )
-        )
-        connection.execute(
-            text(
-                "alter table workflow.workflow_substage_executions "
-                "alter column provider_attempt_id set default gen_random_uuid()"
-            )
-        )
-        connection.execute(
-            text(
-                "update workflow.workflow_substage_executions "
-                "set execution_attempt = 1, provider_attempt_id = gen_random_uuid() "
-                "where id = :id"
-            ),
-            {"id": row_ids[0]},
-        )
+        command.upgrade(config, "0006")
+        assert_test_database_at("0006")
 
-    command.upgrade(config, "0006")
-    _assert_test_database_at("0006")
+        with get_engine().connect() as connection:
+            rows = connection.execute(
+                text(
+                    "select execution_attempt, provider_attempt_id "
+                    "from workflow.workflow_substage_executions "
+                    "where id in (:first, :second)"
+                ),
+                {"first": row_ids[0], "second": row_ids[1]},
+            ).all()
+        assert len(rows) == 2
+        assert all(row[0] == 1 for row in rows)
+        assert all(row[1] is not None for row in rows)
+        assert len({row[1] for row in rows}) == 2
 
-    with get_engine().connect() as connection:
-        rows = connection.execute(
-            text(
-                "select execution_attempt, provider_attempt_id "
-                "from workflow.workflow_substage_executions "
-                "where id in (:first, :second)"
-            ),
-            {"first": row_ids[0], "second": row_ids[1]},
-        ).all()
-    assert len(rows) == 2
-    assert all(row[0] == 1 for row in rows)
-    assert all(row[1] is not None for row in rows)
-    assert len({row[1] for row in rows}) == 2
-
-    indexes = _indexes()
-    assert "workflow.uq_substage_execution_attempt" not in indexes
-    assert indexes["workflow.uq_substage_operation_attempt"]["valid"]
-    assert indexes["workflow.uq_substage_legacy_attempt"]["valid"]
-
-
-def _assert_test_database_at(revision: str) -> None:
-    with get_engine().connect() as connection:
-        database = connection.execute(text("select current_database()")).scalar_one()
-        current = connection.execute(
-            text("select version_num from public.alembic_version")
-        ).scalar_one()
-    assert database == "architectai_test"
-    assert current == revision
+        indexes = _indexes()
+        assert "workflow.uq_substage_execution_attempt" not in indexes
+        assert indexes["workflow.uq_substage_operation_attempt"]["valid"]
+        assert indexes["workflow.uq_substage_legacy_attempt"]["valid"]
+    finally:
+        command.upgrade(config, "head")
+    assert_test_database_at(head_revision())
