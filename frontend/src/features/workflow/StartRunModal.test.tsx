@@ -5,6 +5,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { ApiError } from '@/api/errors'
 import * as runsApi from '@/api/runs'
+import * as systemApi from '@/api/system'
 import { makeProject } from '@/test/factories'
 import { renderWithProviders } from '@/test/render'
 import { StartRunModal } from './StartRunModal'
@@ -13,7 +14,12 @@ vi.mock('@/api/runs', () => ({
   startRun: vi.fn(),
 }))
 
+vi.mock('@/api/system', () => ({
+  getSystemInfo: vi.fn(),
+}))
+
 const mocked = vi.mocked(runsApi)
+const mockedSystem = vi.mocked(systemApi)
 
 function TestModal({ project }: { project: ReturnType<typeof makeProject> }) {
   const [open, setOpen] = useState(true)
@@ -24,6 +30,8 @@ function TestModal({ project }: { project: ReturnType<typeof makeProject> }) {
 beforeEach(() => {
   window.localStorage.clear()
   mocked.startRun.mockReset()
+  mockedSystem.getSystemInfo.mockReset()
+  mockedSystem.getSystemInfo.mockRejectedValue(new Error('offline'))
   mocked.startRun.mockResolvedValue({
     run_id: 'run-new',
     status: 'PENDING',
@@ -41,7 +49,46 @@ describe('StartRunModal', () => {
     await waitFor(() => {
       expect(mocked.startRun).toHaveBeenCalledWith(
         'project-1',
-        { approval_mode: 'MANUAL' },
+        { approval_mode: 'MANUAL', knowledge_mode: 'baseline' },
+        expect.any(String),
+      )
+    })
+  })
+
+  it('sends the selected knowledge mode; baseline is the default', async () => {
+    renderWithProviders(<TestModal project={makeProject()} />)
+
+    expect(screen.getByLabelText('Knowledge base')).toHaveValue('baseline')
+    await userEvent.selectOptions(
+      screen.getByLabelText('Knowledge base'),
+      'retrieval',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Start run' }))
+
+    await waitFor(() => {
+      expect(mocked.startRun).toHaveBeenCalledWith(
+        'project-1',
+        { approval_mode: 'AUTOMATIC', knowledge_mode: 'retrieval' },
+        expect.any(String),
+      )
+    })
+  })
+
+  it('defaults the approval mode to the server APPROVAL_MODE until the user picks one', async () => {
+    mockedSystem.getSystemInfo.mockResolvedValue({
+      approval_mode_default: 'MANUAL',
+    } as Awaited<ReturnType<typeof systemApi.getSystemInfo>>)
+    renderWithProviders(<TestModal project={makeProject()} />)
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Approval mode')).toHaveValue('MANUAL'),
+    )
+    await userEvent.selectOptions(screen.getByLabelText('Approval mode'), 'AUTOMATIC')
+    await userEvent.click(screen.getByRole('button', { name: 'Start run' }))
+    await waitFor(() => {
+      expect(mocked.startRun).toHaveBeenCalledWith(
+        'project-1',
+        { approval_mode: 'AUTOMATIC', knowledge_mode: 'baseline' },
         expect.any(String),
       )
     })

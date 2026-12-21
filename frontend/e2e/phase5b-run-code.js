@@ -9,15 +9,17 @@ async (page) => {
     if (!condition) throw new Error(`Phase 5B E2E assertion failed: ${message}`)
   }
 
-  const call = async (path, { method = 'GET', token, body } = {}) => {
+  const call = async (path, { method = 'GET', token, body, idempotencyKey } = {}) => {
     return page.evaluate(
-      async ({ path, method, token, body }) => {
+      async ({ path, method, token, body, idempotencyKey }) => {
         const response = await fetch(`/api/v1${path}`, {
           method,
           headers: {
             Accept: 'application/json',
             ...(body ? { 'Content-Type': 'application/json' } : {}),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            // POST /projects/{id}/runs requires a fresh key per start attempt.
+            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
           },
           body: body ? JSON.stringify(body) : undefined,
         })
@@ -30,7 +32,7 @@ async (page) => {
         }
         return { status: response.status, data }
       },
-      { path, method, token, body },
+      { path, method, token, body, idempotencyKey },
     )
   }
 
@@ -239,6 +241,7 @@ async (page) => {
   const conflict = await call(`/projects/${projectId}/runs`, {
     method: 'POST',
     token,
+    idempotencyKey: `phase5b-conflict-${Date.now()}`,
     body: { approval_mode: 'MANUAL' },
   })
   assert(conflict.status === 409, `expected 409, got ${conflict.status}`)

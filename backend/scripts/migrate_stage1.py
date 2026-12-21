@@ -24,6 +24,7 @@ from backend.tests.database_guard import (  # noqa: E402
     UnsafeDatabaseConfig,
     resolve_safe_database_url,
 )
+from backend.tests.migration_helpers import head_revision  # noqa: E402
 
 _ALLOWED = {"test": "architectai_test", "e2e": "architectai_e2e"}
 
@@ -108,8 +109,9 @@ def main() -> int:
         raise SystemExit(f"Alembic upgrade failed with exit code {result.returncode}")
 
     database_after, after = _snapshot(url, expected)
-    if after != "0006":
-        raise SystemExit(f"Expected revision 0006, got {after!r}")
+    head = head_revision()
+    if after != head:
+        raise SystemExit(f"Expected revision {head}, got {after!r}")
     print(
         f"[{args.role}] current_database={database_after} revision_after={after}"
     )

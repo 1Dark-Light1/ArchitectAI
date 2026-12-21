@@ -20,6 +20,20 @@ playwright-cli run-code --filename=frontend/e2e/phase4-run-code.js
 The scenario creates its own user and reports 13 completed steps. It never
 runs against `architectai_bd` or `architectai_test`.
 
+### Running beside a dev stack that already uses 8000/5173
+
+`run_e2e_api.py` reads `E2E_API_PORT` (default 8000) and the Vite config reads
+`API_PROXY_TARGET` (default `http://127.0.0.1:8000`). The scenarios use
+`http://localhost:5173` as their base, so point a copy of them at the other port:
+
+```powershell
+$env:E2E_API_PORT = "8002"; $env:CORS_ORIGINS = "http://localhost:5175"
+.\.venv\Scripts\python.exe backend\scripts\run_e2e_api.py
+# second terminal (Vite refuses a second dev server per project without --bypass-lock)
+$env:API_PROXY_TARGET = "http://127.0.0.1:8002"
+npm --prefix frontend run dev -- --host localhost --port 5175 --strictPort --bypass-lock
+```
+
 ## Phase 5A read-only workflow
 
 `phase5a-run-code.js` seeds a completed automatic run and a paused manual run
@@ -83,3 +97,30 @@ playwright-cli run-code --filename=frontend/e2e/phase5c-run-code.js
 ```
 
 
+
+## Phase 6 Knowledge Base, Statistics and Architecture
+
+Three separate scenarios, each creating its own users on `architectai_e2e` with
+the fake provider. The Knowledge scenario needs the catalog in that database:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.scripts.import_knowledge_catalog --role e2e
+```
+
+- `phase6-knowledge-run-code.js`: real catalog counts, pagination, search,
+  detail dialog with relations, no-match state, category filter, 401 without a
+  token, 404 for an unknown slug, no overflow at 375/768 px (8 steps).
+- `phase6-statistics-run-code.js`: seeds one completed automatic run, checks the
+  KPI cards, charts, the 7-row stage table and the models table against the API,
+  the range switch, and that statistics are per user (other user sees 0, foreign
+  project 404, anonymous 401) (7 steps).
+- `phase6-architecture-run-code.js`: empty state, component and ER diagrams
+  drawn from the stored results (node/edge counts, selection details, indexes),
+  the run page "Diagrams" link, and 404 for another user's results (8 steps).
+
+```powershell
+playwright-cli open http://localhost:5173/login
+playwright-cli run-code --filename=frontend/e2e/phase6-knowledge-run-code.js
+playwright-cli run-code --filename=frontend/e2e/phase6-statistics-run-code.js
+playwright-cli run-code --filename=frontend/e2e/phase6-architecture-run-code.js
+```

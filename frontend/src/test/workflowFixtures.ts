@@ -273,6 +273,7 @@ export function makeRunDetail(overrides: Partial<RunDetail> = {}): RunDetail {
     status: 'COMPLETED',
     approval_mode: 'AUTOMATIC',
     retention_mode: 'STANDARD',
+    knowledge_mode: 'baseline',
     pause_reason: null,
     error_message: null,
     created_at: '2026-01-02T09:59:00Z',

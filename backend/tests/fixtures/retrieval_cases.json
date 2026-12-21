@@ -1,0 +1,119 @@
+{
+ "mobile_ml": {
+  "description": "A mobile app for iOS and Android that recommends music using machine learning.",
+  "analysis": {
+   "project_overview": "A mobile app that recommends music.",
+   "project_type": "Mobile application with machine learning recommendations",
+   "purpose": "Recommend music to listeners.",
+   "target_users": [],
+   "main_features": [
+    "Personalised recommendations",
+    "Offline listening"
+   ],
+   "functional_requirements": [],
+   "non_functional_requirements": [
+    {
+     "description": "The app must work offline.",
+     "priority": "high",
+     "source": "project description"
+    }
+   ],
+   "technical_constraints": [
+    "iOS and Android"
+   ],
+   "business_constraints": [],
+   "external_integrations": [
+    "Push notification service"
+   ],
+   "complexity_assessment": "Medium",
+   "missing_information": [],
+   "assumptions": []
+  }
+ },
+ "devops_api": {
+  "description": "A microservice REST API platform running in containers with a CI/CD pipeline and monitoring.",
+  "analysis": {
+   "project_overview": "A platform exposing REST APIs.",
+   "project_type": "REST API platform deployed on Kubernetes with CI/CD",
+   "purpose": "Serve partner integrations.",
+   "target_users": [],
+   "main_features": [],
+   "functional_requirements": [],
+   "non_functional_requirements": [
+    {
+     "description": "High availability, monitoring and alerting.",
+     "priority": "high",
+     "source": "project description"
+    }
+   ],
+   "technical_constraints": [
+    "Container based deployment"
+   ],
+   "business_constraints": [],
+   "external_integrations": [
+    "Partner REST API"
+   ],
+   "complexity_assessment": "Medium",
+   "missing_information": [],
+   "assumptions": []
+  }
+ },
+ "explicit": {
+  "description": "A small Django and PostgreSQL web portal for a local library.",
+  "analysis": {
+   "project_overview": "A web portal for a library.",
+   "project_type": "Web portal",
+   "purpose": "Let readers browse books.",
+   "target_users": [],
+   "main_features": [
+    "Book catalogue"
+   ],
+   "functional_requirements": [],
+   "non_functional_requirements": [],
+   "technical_constraints": [
+    "The team already knows Django and PostgreSQL."
+   ],
+   "business_constraints": [],
+   "external_integrations": [],
+   "complexity_assessment": "Medium",
+   "missing_information": [],
+   "assumptions": []
+  }
+ },
+ "minimal": {
+  "description": "An app.",
+  "analysis": {
+   "project_overview": "An app.",
+   "project_type": "Application",
+   "purpose": "Unknown.",
+   "target_users": [],
+   "main_features": [],
+   "functional_requirements": [],
+   "non_functional_requirements": [],
+   "technical_constraints": [],
+   "business_constraints": [],
+   "external_integrations": [],
+   "complexity_assessment": "Medium",
+   "missing_information": [],
+   "assumptions": []
+  }
+ },
+ "idiom": {
+  "description": "We will go live next spring and keep it swift and elastic.",
+  "analysis": {
+   "project_overview": "A web site.",
+   "project_type": "Web site",
+   "purpose": "Publish information.",
+   "target_users": [],
+   "main_features": [],
+   "functional_requirements": [],
+   "non_functional_requirements": [],
+   "technical_constraints": [],
+   "business_constraints": [],
+   "external_integrations": [],
+   "complexity_assessment": "Medium",
+   "missing_information": [],
+   "assumptions": []
+  }
+ }
+}

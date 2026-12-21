@@ -107,6 +107,13 @@ def clean_database(migrated_database: None):
     yield
 
 
+@pytest.fixture(autouse=True)
+def reset_login_throttle():
+    from backend.app.core import login_throttle
+
+    login_throttle.reset()
+
+
 @pytest.fixture()
 def client():
     from fastapi.testclient import TestClient

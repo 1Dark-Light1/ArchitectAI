@@ -18,6 +18,10 @@ The system is designed to work with both simple project descriptions and more de
 - **Structured LLM Workflow** — executes each stage through separate analysis, generation, and validation substages.
 - **Context Management** — transfers relevant information between stages without repeatedly sending the entire conversation history.
 - **Adaptive Token Management** — handles model context limits, incomplete responses, and generation retries.
+- **Knowledge Base** — a curated catalog of technologies (provenance, relations, full-text search) that can give Technology Selection recorded evidence. See [Knowledge Base](#knowledge-base).
+- **Retrieval v2** — selects the catalog entries shown to the model from technical cues in the Stage 1 result, with relations and explicit coverage gaps. Each run stores the exact snapshot it received.
+- **Web interface** — projects, workflow runs with manual approval, interactive Architecture and database diagrams, Statistics and Settings. See [Frontend](#frontend).
+- **A/B experiments** — reproducible, cost-limited comparisons of a Knowledge Base run against a baseline. See [Experiments](#experiments).
 
 ## Workflow
 
@@ -42,6 +46,41 @@ This results in 21 substages across the complete workflow.
 | 7. Development Planning | Organizes the implementation process into phases and tasks. |
 
 A stage is accepted only after its validation step passes. The results of completed stages are stored and used as context for dependent stages.
+
+## Knowledge Base
+
+The Knowledge Base is a PostgreSQL catalog (`knowledge_base` schema) of technologies, grouped into categories, with versions, documentation links, use cases and relations (`ALTERNATIVE_TO`, `COMPATIBLE_WITH`, `INCOMPATIBLE_WITH`, `REQUIRES`). The seed catalog (`backend/app/db/seed/knowledge_catalog.json`, version `2026-12-18.1`) has 10 categories, 50 technologies and 43 relations. Every record is `DRAFT`: the qualitative text was drafted by the author, licenses and latest versions come from the projects' GitHub repositories, and performance, scalability and hardware data are not populated. Details and provenance rules are in [docs/verification.md](docs/verification.md#7-knowledge-base-catalog-revisions-0007-0008-and-0009).
+
+Ownership is explicit: rows are `SEED` or `MANUAL` (`managed_by`), enforced by database triggers, so a re-import never overwrites a manual or reviewed row.
+
+### Knowledge modes
+
+A run has a `knowledge_mode`, chosen when it is started (API field `knowledge_mode`, or the **Knowledge base** field of the start dialog in the web interface):
+
+| Mode | What Technology Selection receives |
+|---|---|
+| `baseline` (default) | No catalog. Prompts are byte-identical to the ones built before the Knowledge Base existed. |
+| `retrieval` | A subset of the catalog selected by the retrieval algorithm (see below). |
+| `full_catalog` | Every usable entry, in compact form. A control for comparisons. |
+
+The first time Technology Selection runs, the context it received is stored as a snapshot (full JSON, SHA-256, algorithm version, catalog fingerprint). Regeneration, recovery and replay reuse it even if the catalog changed. Editing an earlier stage invalidates Technology Selection and retires the snapshot (kept as history); the next execution retrieves again. The validation gate adds deterministic checks: a `kb_slug` that is not in the snapshot, or a Knowledge Base claim in a baseline run, is blocking.
+
+### Retrieval v2 (`kb-retrieval-2`)
+
+`kb-retrieval-2` is the default; `kb-retrieval-1` is kept so earlier experiments stay reproducible. v2 reads technical cues from the Stage 1 result (project type, constraints, non-functional requirements, integrations) and turns them into facets that name catalog categories and search terms, never technologies. Evidence is direct (explicit mention of a name, slug or alias; full-text match) and relational (alternatives, compatible and required technologies of the leading entries). It does not cut inside a near-tie, reports coverage gaps (`weak_match`, `no_relevant_match`, `underspecified_input`, ...) and trims by the real token count of `LLM_MODEL`.
+
+Limitation: with 3 to 8 entries per category and no performance data, lexical cues match most of a category, so v2 mostly selects categories, adds relations and reports gaps honestly; ranking within a category is left to the model. The problem v1 had, the measurements and the token table are in [docs/retrieval-v2.md](docs/retrieval-v2.md).
+
+The catalog is read-only through the API (`/api/v1/knowledge/...`, see below) and in the web interface (**Knowledge Base** page). A completed run shows its snapshot in the **Knowledge snapshot** card of the run page.
+
+## Experiments
+
+Both experiments use the real model from `LLM_MODEL`, run against `architectai_e2e` and are logged request by request in [docs/llm-spend.md](docs/llm-spend.md). They share the same one-sentence project description and support only qualitative conclusions: Baseline A is a single full run, and the A/B comparison is Stage 2 only with three runs per arm.
+
+- **Baseline A** ([experiments/baseline_A](experiments/baseline_A)): the first real end-to-end run (7 stages, 21 substages, manual approval, no Knowledge Base) of a one-sentence description. It is the control. `FINDINGS.md` records the observed weaknesses, for example how an invented purpose in Stage 1 turned into a missing endpoint in Stage 5, and that generation hit `max_output_tokens` in five stages.
+- **Knowledge Base A/B** ([experiments/kb_ab](experiments/kb_ab)): Stage 2 only, run six times from the same approved Stage 1 result (A = `baseline`, B = `retrieval` with one frozen `kb-retrieval-2` snapshot, order A1 B1 A2 B2 A3 B3). All six runs passed validation with no blocking finding. Retrieval runs used about 19.5k input tokens against about 8k for baseline and cost 0.0032 to 0.0044 USD against 0.0026 to 0.0029 USD per run, and every technology in them is labelled with a catalog source. Token counts, cost and that label say nothing about whether the choices are better: no quality conclusion is drawn here. The blind pack (`blind_pack.md`, key in `blind_key.json`) is for scoring quality. B3 needed one retry after a provider "Connection error."
+
+`backend/scripts/run_stage2_experiment.py` reproduces the A/B run. Its `--provider real` mode is refused without `--confirm-real` and costs money; the fake provider needs no flag.
 
 ## Technology Stack
 
@@ -159,13 +198,21 @@ ArchitectAI stores projects, workflow runs, results, the technology knowledge
 base and LLM usage in PostgreSQL 18. The databases must exist before the
 application or the tests use them.
 
-Migrations are protected by `backend/app/db/migration_guard.py`. Alembic runs
-only when all of these hold: the database is `architectai_test` or
+Migrations are protected by `backend/app/db/migration_guard.py`. For test and E2E
+databases, Alembic runs only when all of these hold: the database is `architectai_test` or
 `architectai_e2e`, the host is local, `ALLOW_TEST_MIGRATIONS=1`,
 `MIGRATION_DB_NAME` matches the database, and the physically connected database
-matches the URL. Therefore **`alembic upgrade head` and `alembic stamp` are
-refused on the working database `architectai_bd`**; do not run them there and do
-not bypass the guard.
+matches the URL. A plain **`alembic upgrade head` or `alembic stamp` is refused
+on the working database `architectai_bd`**; do not bypass the guard.
+
+The working database has its own, separate opt-in, used only when the owner
+decides to migrate it: `ALLOW_PRIMARY_MIGRATION=1`,
+`MIGRATION_DB_NAME=architectai_bd` and `PRIMARY_BACKUP_PATH` pointing at an
+existing `pg_dump -Fc` backup of it (the guard checks the file's header). The
+local-host and connected-database checks still apply, and `ALLOW_TEST_MIGRATIONS`
+never unlocks it. The same opt-in lets the catalog importer seed it
+(`python -m backend.scripts.import_knowledge_catalog --role primary`).
+Take the backup first; see `docs/verification.md`.
 
 For the test and E2E databases:
 
@@ -275,6 +322,22 @@ npm --prefix frontend run build    # type check + production build
 
 `frontend/.env.example` documents `VITE_API_BASE_URL`.
 
+### Pages
+
+| Page | Route | What it does |
+|---|---|---|
+| Dashboard, Projects | `/`, `/projects` | Project list and project details with their runs. |
+| Workflow | `/workflow`, `/workflow/:runId` | Start a run (approval mode and **Knowledge base** mode), follow stages, approve, reject, edit, regenerate, resume, cancel. The run page shows the **Knowledge snapshot** card for runs that use the catalog. |
+| Architecture | `/architecture` | Interactive diagrams built from the stored results of a run (React Flow). |
+| Statistics | `/statistics` | Run history, token usage, estimated cost and stage performance. |
+| Knowledge Base | `/knowledge` | Read-only catalog browser. |
+| Settings | `/settings` | Account and server workflow configuration. |
+
+- **Architecture.** Pick a project and one of its runs (`?project=` and `?run=` in the URL). The *Architecture* tab draws the components and connections of Architecture Design; the *Database* tab draws the entities, fields and relationships of Database Design as an ER diagram (`?view=database`). Selecting a node shows its details: responsibility, technologies, calls and called-by, integrations; or fields, constraints, indexes and integrity rules. Diagrams appear once those two stages have results; otherwise the page shows an empty state. The run page links here with its **Diagrams** button. React Flow and Recharts are loaded only when these pages open.
+- **Statistics.** Range switch `7d` / `30d` / `90d` / `all`. Four KPI cards (workflow runs, success rate, LLM requests, estimated cost), runs per day, tokens per day, a stage performance table and a models table. All numbers are the user's own and come from `/api/v1/statistics/*`. Cost is an estimate from the local pricing table, so it is empty for models without a price (for example the fake provider).
+- **Knowledge Base.** Search by name, alias or description; filter by category, technology type and development complexity; paginated list; a detail dialog with versions, documentation and relations.
+- **Settings.** An *Account* card (the signed-in profile) and a *Workflow configuration* card with the values `GET /api/v1/system/info` returns: default approval mode, LLM provider and model, environment, API version, database revision, session lifetime, and the 7 stages with their substages. It is read-only and never shows secrets. The start-run dialog uses the server's `APPROVAL_MODE` as its default approval mode until the user picks one.
+
 ## REST API
 
 ### Run the API
@@ -365,7 +428,7 @@ Deletion is a soft delete (`deleted_at`) and returns `409` while a run is active
 curl -s -X POST http://127.0.0.1:8000/api/v1/projects/<PROJECT_ID>/runs \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(python -c 'import uuid;print(uuid.uuid4())')" \
-  -d '{"approval_mode":"MANUAL"}'
+  -d '{"approval_mode":"MANUAL","knowledge_mode":"retrieval"}'
 
 # list the runs of a project
 curl -s http://127.0.0.1:8000/api/v1/projects/<PROJECT_ID>/runs -H "Authorization: Bearer $TOKEN"
@@ -374,6 +437,9 @@ curl -s http://127.0.0.1:8000/api/v1/projects/<PROJECT_ID>/runs -H "Authorizatio
 curl -s http://127.0.0.1:8000/api/v1/runs/<RUN_ID> -H "Authorization: Bearer $TOKEN"
 curl -s http://127.0.0.1:8000/api/v1/runs/<RUN_ID>/results -H "Authorization: Bearer $TOKEN"
 curl -s http://127.0.0.1:8000/api/v1/runs/<RUN_ID>/events -H "Authorization: Bearer $TOKEN"
+
+# catalog context Technology Selection received (empty for baseline runs)
+curl -s http://127.0.0.1:8000/api/v1/runs/<RUN_ID>/knowledge-snapshot -H "Authorization: Bearer $TOKEN"
 
 # resume / cancel
 curl -s -X POST http://127.0.0.1:8000/api/v1/runs/<RUN_ID>/resume -H "Authorization: Bearer $TOKEN"
@@ -435,6 +501,22 @@ table), **actual** cost (never reported by the provider, always `unknown`), and
 requests with no known price (for example `LLM_PROVIDER=fake`). Token summaries
 distinguish actual token counts from estimated input tokens.
 
+`knowledge_mode` is `baseline` (default), `retrieval` or `full_catalog`.
+
+### Knowledge Base
+
+Read-only for any signed-in user; there are no write endpoints.
+
+```bash
+curl -s http://127.0.0.1:8000/api/v1/knowledge/categories -H "Authorization: Bearer $TOKEN"
+curl -s http://127.0.0.1:8000/api/v1/knowledge/technology-types -H "Authorization: Bearer $TOKEN"
+curl -s "http://127.0.0.1:8000/api/v1/knowledge/technologies?q=postgres&limit=20&offset=0" \
+  -H "Authorization: Bearer $TOKEN"
+curl -s http://127.0.0.1:8000/api/v1/knowledge/technologies/<SLUG> -H "Authorization: Bearer $TOKEN"
+```
+
+`/technologies` accepts `q`, `category_id`, `technology_type`, `development_complexity`, `info_status`, `limit` (1 to 100) and `offset`. Load the seed catalog into a test or E2E database with `python -m backend.scripts.import_knowledge_catalog --role e2e` (see [docs/verification.md](docs/verification.md#7-knowledge-base-catalog-revisions-0007-0008-and-0009)).
+
 ### System and admin
 
 ```bash
@@ -442,7 +524,7 @@ curl -s http://127.0.0.1:8000/api/v1/system/info -H "Authorization: Bearer $TOKE
 curl -s http://127.0.0.1:8000/api/v1/admin/projects -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-`/system/info` never returns secrets. Admin access requires the `ADMIN` role.
+`/system/info` (the data behind the Settings page) returns the version, environment, LLM provider and model, default approval mode, database revision, token lifetimes and the stage list, and never returns secrets. Admin access requires the `ADMIN` role.
 
 ### Error format
 

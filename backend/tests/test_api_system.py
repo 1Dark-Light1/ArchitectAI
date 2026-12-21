@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.db.repositories import auth as auth_repo
 from backend.app.db.session import session_scope
+from backend.tests.migration_helpers import head_revision
 from backend.tests.api_helpers import (
     auth_headers,
     create_project,
@@ -44,7 +45,7 @@ def test_system_info_hides_secrets(client: TestClient) -> None:
     assert body["version"]
     assert body["llm_provider"] == "fake"
     assert len(body["stages"]) == 7
-    assert body["database_revision"] == "0006"
+    assert body["database_revision"] == head_revision()
     text = response.text.lower()
     assert "api_key" not in text
     assert "jwt_secret" not in text

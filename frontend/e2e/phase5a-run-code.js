@@ -9,15 +9,17 @@ async (page) => {
     if (!condition) throw new Error(`Phase 5A E2E assertion failed: ${message}`)
   }
 
-  const call = async (path, { method = 'GET', token, body } = {}) => {
+  const call = async (path, { method = 'GET', token, body, idempotencyKey } = {}) => {
     return page.evaluate(
-      async ({ path, method, token, body }) => {
+      async ({ path, method, token, body, idempotencyKey }) => {
         const response = await fetch(`/api/v1${path}`, {
           method,
           headers: {
             Accept: 'application/json',
             ...(body ? { 'Content-Type': 'application/json' } : {}),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            // POST /projects/{id}/runs requires a fresh key per start attempt.
+            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
           },
           body: body ? JSON.stringify(body) : undefined,
         })
@@ -30,7 +32,7 @@ async (page) => {
         }
         return { status: response.status, data }
       },
-      { path, method, token, body },
+      { path, method, token, body, idempotencyKey },
     )
   }
 
@@ -87,6 +89,7 @@ async (page) => {
   const auto = await call(`/projects/${project.data.id}/runs`, {
     method: 'POST',
     token,
+    idempotencyKey: `phase5a-auto-${Date.now()}`,
     body: { approval_mode: 'AUTOMATIC' },
   })
   assert(auto.status === 202, `auto run returned ${auto.status}`)
@@ -100,6 +103,7 @@ async (page) => {
   const manual = await call(`/projects/${project.data.id}/runs`, {
     method: 'POST',
     token,
+    idempotencyKey: `phase5a-manual-${Date.now()}`,
     body: { approval_mode: 'MANUAL' },
   })
   assert(manual.status === 202, `manual run returned ${manual.status}`)

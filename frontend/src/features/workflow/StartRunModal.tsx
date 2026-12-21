@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Play } from 'lucide-react'
 
 import { ApiError } from '@/api/errors'
-import type { Project } from '@/api/types'
+import type { KnowledgeMode, Project } from '@/api/types'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { buttonClasses } from '@/components/ui/buttonStyles'
@@ -11,6 +11,7 @@ import { Field, Select } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/toastContext'
 import { useProjects } from '@/features/projects/hooks'
+import { useSystemInfo } from '@/features/settings/useSystemInfo'
 import { isActiveRunStatus, useStartRun } from './hooks'
 
 type StartRunModalProps = {
@@ -55,7 +56,12 @@ export function StartRunModal({ project: fixedProject, onClose }: StartRunModalP
   const projectsQuery = useProjects(undefined, !fixedProject)
   const startRun = useStartRun()
   const [selectedId, setSelectedId] = useState(fixedProject?.id ?? '')
-  const [approvalMode, setApprovalMode] = useState<ApprovalMode>('AUTOMATIC')
+  const systemInfo = useSystemInfo()
+  const [chosenMode, setApprovalMode] = useState<ApprovalMode | null>(null)
+  // Until the user picks one, follow the server's APPROVAL_MODE default.
+  const approvalMode: ApprovalMode =
+    chosenMode ?? (systemInfo.data?.approval_mode_default === 'MANUAL' ? 'MANUAL' : 'AUTOMATIC')
+  const [knowledgeMode, setKnowledgeMode] = useState<KnowledgeMode>('baseline')
   const [error, setError] = useState<string | null>(null)
   const [activeRunId, setActiveRunId] = useState<string | null>(null)
   const keyRef = useRef<{ projectId: string; fingerprint: string; key: string } | null>(
@@ -63,7 +69,7 @@ export function StartRunModal({ project: fixedProject, onClose }: StartRunModalP
   )
 
   const idempotencyKey = (projectId: string, mode: ApprovalMode) => {
-    const fingerprint = JSON.stringify({ approvalMode: mode })
+    const fingerprint = JSON.stringify({ approvalMode: mode, knowledgeMode })
     const current = keyRef.current
     if (
       current &&
@@ -128,7 +134,7 @@ export function StartRunModal({ project: fixedProject, onClose }: StartRunModalP
     try {
       const result = await startRun.mutateAsync({
         projectId: project.id,
-        payload: { approval_mode: approvalMode },
+        payload: { approval_mode: approvalMode, knowledge_mode: knowledgeMode },
         idempotencyKey: idempotencyKey(project.id, approvalMode),
       })
       clearIdempotencyKey(project.id)
@@ -305,6 +311,25 @@ export function StartRunModal({ project: fixedProject, onClose }: StartRunModalP
             >
               <option value="AUTOMATIC">Automatic</option>
               <option value="MANUAL">Manual</option>
+            </Select>
+          </Field>
+
+          <Field
+            label="Knowledge base"
+            htmlFor="start-knowledge-mode"
+            hint="Baseline uses no catalog. Retrieval and full catalog give Technology Selection recorded catalog evidence."
+          >
+            <Select
+              id="start-knowledge-mode"
+              value={knowledgeMode}
+              onChange={(event) =>
+                setKnowledgeMode(event.target.value as KnowledgeMode)
+              }
+              disabled={pending}
+            >
+              <option value="baseline">Baseline (no knowledge base)</option>
+              <option value="retrieval">Retrieval (categories + search)</option>
+              <option value="full_catalog">Full catalog (control)</option>
             </Select>
           </Field>
 

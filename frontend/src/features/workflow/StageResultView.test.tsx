@@ -61,6 +61,38 @@ describe('StageResultView', () => {
     },
   )
 
+  it('shows where each technology came from only in Knowledge Base runs', () => {
+    const base = stageContent('TECHNOLOGY_SELECTION')
+    const generated = base.generated_result as {
+      technologies: Array<Record<string, unknown>>
+    }
+    const content = {
+      ...base,
+      generated_result: {
+        ...generated,
+        technologies: [
+          { ...generated.technologies[0], source: 'knowledge_base', kb_slug: 'react' },
+          { ...generated.technologies[0], recommended: 'Vite', source: 'general_knowledge' },
+        ],
+      },
+    } as StageResultContent
+    render(<StageResultView stageKey="TECHNOLOGY_SELECTION" content={content} />)
+
+    expect(screen.getByText('Knowledge Base: react')).toBeInTheDocument()
+    expect(screen.getByText('General knowledge')).toBeInTheDocument()
+  })
+
+  it('shows no source badge for baseline results', () => {
+    render(
+      <StageResultView
+        stageKey="TECHNOLOGY_SELECTION"
+        content={stageContent('TECHNOLOGY_SELECTION')}
+      />,
+    )
+    expect(screen.queryByText(/Knowledge Base:/)).not.toBeInTheDocument()
+    expect(screen.queryByText('General knowledge')).not.toBeInTheDocument()
+  })
+
   it('renders an explicit empty state when a stage has no result', () => {
     render(<StageResultView stageKey="PROJECT_ANALYSIS" content={{}} />)
 

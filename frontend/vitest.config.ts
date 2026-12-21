@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // tests/ holds Playwright specs; they are not Vitest suites.
+    include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
     clearMocks: true,
   },

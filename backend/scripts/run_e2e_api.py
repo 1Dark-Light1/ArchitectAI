@@ -85,11 +85,12 @@ def main() -> None:
 
     import uvicorn  # noqa: PLC0415 - import after the safe URL is installed
 
-    print(f"E2E API using database {e2e_name!r} on http://127.0.0.1:8000")
+    port = int(os.environ.get("E2E_API_PORT", "8000"))
+    print(f"E2E API using database {e2e_name!r} on http://127.0.0.1:{port}")
     uvicorn.run(
         "backend.app.main:app",
         host="127.0.0.1",
-        port=8000,
+        port=port,
         log_level="warning",
     )
 
