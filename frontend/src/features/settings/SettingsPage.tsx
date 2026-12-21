@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { ArrowUpRight, ExternalLink, LogOut, ShieldCheck } from 'lucide-react'
+import { LogOut, ShieldCheck } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/Badge'
 import {
@@ -10,10 +9,8 @@ import {
   CardTitle,
 } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { buttonClasses } from '@/components/ui/buttonStyles'
 import { useAuth } from '@/features/auth/authContext'
-
-const API_DOCS_URL = 'http://127.0.0.1:8000/docs'
+import { WorkflowSettingsCard } from './WorkflowSettingsCard'
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -36,7 +33,7 @@ export function SettingsPage() {
     <div>
       <PageHeader
         title="Settings"
-        description="Account details, session information and system facts."
+        description="Account details, session information and the workflow configuration of this server."
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -92,49 +89,7 @@ export function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>System</CardTitle>
-            <CardDescription>Build and API information.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="divide-y divide-line text-[12px]">
-              <div className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-muted">Frontend</dt>
-                <dd className="font-medium text-ink">React 19 · Vite 9</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-muted">Build mode</dt>
-                <dd className="font-medium text-ink">{import.meta.env.MODE}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-muted">Backend</dt>
-                <dd className="font-medium text-ink">FastAPI · JWT + cookie</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-muted">API documentation</dt>
-                <dd>
-                  <a
-                    href={API_DOCS_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-primary hover:text-primary-600"
-                  >
-                    Swagger UI
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-            </dl>
-            <Link
-              to="/design-system"
-              className={buttonClasses('secondary', 'md', 'mt-4 w-full')}
-            >
-              Open design system preview
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </CardContent>
-        </Card>
+        <WorkflowSettingsCard />
       </div>
     </div>
   )

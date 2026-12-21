@@ -80,6 +80,12 @@ export function RunHeader({
             </dd>
           </div>
           <div>
+            <dt className="text-[11px] text-muted">Knowledge base</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {humanizeEnum(run.knowledge_mode ?? 'baseline')}
+            </dd>
+          </div>
+          <div>
             <dt className="text-[11px] text-muted">Created</dt>
             <dd className="mt-0.5 font-medium text-ink">
               {formatDateTime(run.created_at)}

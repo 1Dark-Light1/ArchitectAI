@@ -5,33 +5,16 @@ import type {
   StageResultContent,
 } from '@/api/types'
 import { Badge } from '@/components/ui/Badge'
+import {
+  asArray,
+  asBoolean,
+  asNumber,
+  asRecord,
+  asString,
+  type Data,
+} from '@/lib/coerce'
 import { formatNumber } from '@/lib/format'
 import { stageLabel } from '@/lib/stages'
-
-type Data = Record<string, unknown>
-
-function asRecord(value: unknown): Data | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return null
-  }
-  return value as Data
-}
-
-function asArray(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : []
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value : null
-}
-
-function asBoolean(value: unknown): boolean | null {
-  return typeof value === 'boolean' ? value : null
-}
-
-function asNumber(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
 
 function display(value: unknown): string {
   if (typeof value === 'string' && value.trim()) return value
@@ -263,6 +246,13 @@ function TechnologySelectionResult({ data }: { data: Data }) {
                   {display(technology.recommended)}
                 </h4>
                 <Badge tone="primary">{display(technology.category)}</Badge>
+                {technology.source === 'knowledge_base' ? (
+                  <Badge tone="success">
+                    Knowledge Base: {display(technology.kb_slug)}
+                  </Badge>
+                ) : technology.source === 'general_knowledge' ? (
+                  <Badge tone="warning">General knowledge</Badge>
+                ) : null}
               </div>
               <p className="mt-2 text-[12px] leading-relaxed text-ink">
                 {display(technology.description)}

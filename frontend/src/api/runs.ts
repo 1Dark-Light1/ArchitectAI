@@ -6,6 +6,7 @@ import type {
   RunAcceptedResponse,
   RunDetail,
   RunEventList,
+  RunKnowledge,
   RunResults,
   RunStartInput,
   StageAcceptedResponse,
@@ -20,6 +21,12 @@ function stagePath(runId: string, stageKey: string): string {
 
 export async function getRun(runId: string): Promise<RunDetail> {
   return request<RunDetail>(`/runs/${encodeURIComponent(runId)}`)
+}
+
+export async function getRunKnowledge(runId: string): Promise<RunKnowledge> {
+  return request<RunKnowledge>(
+    `/runs/${encodeURIComponent(runId)}/knowledge-snapshot`,
+  )
 }
 
 export async function startRun(

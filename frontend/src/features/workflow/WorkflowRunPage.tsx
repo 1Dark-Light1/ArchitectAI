@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, FolderX } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, FolderX, Network } from 'lucide-react'
 
 import { ApiError } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import * as runsApi from '@/api/runs'
 import { Button } from '@/components/ui/Button'
+import { buttonClasses } from '@/components/ui/buttonStyles'
 import {
   Card,
   CardContent,
@@ -19,6 +20,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useProject } from '@/features/projects/hooks'
 import { RunActions } from './RunActions'
 import { RunEvents } from './RunEvents'
+import { KnowledgeSnapshotCard } from './KnowledgeSnapshotCard'
 import { RunHeader } from './RunHeader'
 import { RunUsageCard } from './RunUsageCard'
 import { StagePanel } from './StagePanel'
@@ -27,6 +29,7 @@ import { isPollingRunStatus } from './workflowState'
 import {
   useRun,
   useRunEvents,
+  useRunKnowledge,
   useRunResults,
 } from './hooks'
 import {
@@ -72,6 +75,10 @@ function WorkflowRunPageContent({ runId }: { runId: string }) {
     isPollingRunStatus(currentRun?.status) ||
     activePendingActions.length > 0
   const resultsQuery = useRunResults(runId, isPolling, runQuery.isSuccess)
+  const knowledgeQuery = useRunKnowledge(
+    runId,
+    Boolean(runQuery.data) && (runQuery.data?.knowledge_mode ?? 'baseline') !== 'baseline',
+  )
   const eventsQuery = useRunEvents(
     runId,
     eventsLimit,
@@ -276,17 +283,26 @@ function WorkflowRunPageContent({ runId }: { runId: string }) {
         run={run}
         projectName={projectQuery.data?.name ?? null}
         actions={
-          <RunActions
-            run={run}
-            backgroundPending={backgroundPending}
-            onResumeRequested={() => runQuery.beginPolling('resume')}
-            onCheckStatus={checkPendingStatus}
-            checkingStatus={
-              runQuery.isFetching ||
-              eventsQuery.isFetching ||
-              resultsQuery.isFetching
-            }
-          />
+          <>
+            <Link
+              to={`/architecture?project=${run.project_id}&run=${run.id}`}
+              className={buttonClasses('secondary', 'sm')}
+            >
+              <Network className="h-4 w-4" aria-hidden="true" />
+              Diagrams
+            </Link>
+            <RunActions
+              run={run}
+              backgroundPending={backgroundPending}
+              onResumeRequested={() => runQuery.beginPolling('resume')}
+              onCheckStatus={checkPendingStatus}
+              checkingStatus={
+                runQuery.isFetching ||
+                eventsQuery.isFetching ||
+                resultsQuery.isFetching
+              }
+            />
+          </>
         }
       />
 
@@ -381,6 +397,9 @@ function WorkflowRunPageContent({ runId }: { runId: string }) {
               runQuery.beginPolling('background', baseline)
             }
           />
+          {knowledgeQuery.data ? (
+            <KnowledgeSnapshotCard knowledge={knowledgeQuery.data} />
+          ) : null}
           <RunUsageCard usage={run.usage} />
         </div>
       </div>

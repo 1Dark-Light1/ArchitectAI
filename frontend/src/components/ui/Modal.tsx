@@ -10,6 +10,8 @@ type ModalProps = {
   description?: string
   children?: ReactNode
   footer?: ReactNode
+  /** Wider panel for content-heavy dialogs. */
+  wide?: boolean
 }
 
 export function Modal({
@@ -19,6 +21,7 @@ export function Modal({
   description,
   children,
   footer,
+  wide = false,
 }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -54,7 +57,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-[16px] border border-line bg-surface p-5 shadow-pop focus:outline-none"
+        className={`relative max-h-[calc(100vh-2rem)] w-full ${wide ? 'max-w-2xl' : 'max-w-md'} overflow-y-auto rounded-[16px] border border-line bg-surface p-5 shadow-pop focus:outline-none`}
       >
         <div className="flex items-start justify-between gap-4">
           <div>

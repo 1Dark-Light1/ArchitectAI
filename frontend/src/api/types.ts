@@ -213,6 +213,7 @@ export type RunDetail = {
   status: RunStatus
   approval_mode: string
   retention_mode: string
+  knowledge_mode?: KnowledgeMode
   pause_reason: string | null
   error_message: string | null
   created_at: string
@@ -223,10 +224,64 @@ export type RunDetail = {
   usage: RunUsageSummary
 }
 
+export type KnowledgeMode = 'baseline' | 'retrieval' | 'full_catalog'
+
 export type RunStartInput = {
   approval_mode: 'AUTOMATIC' | 'MANUAL'
   description?: string
   retention_mode?: 'STANDARD' | 'EXPERIMENT'
+  knowledge_mode?: KnowledgeMode
+}
+
+export type KnowledgeEntry = {
+  slug: string
+  name: string
+  category: string
+  technology_type: string
+  description: string
+  info_status: string
+  selection?: string
+}
+
+export type KnowledgeRelation = {
+  source: string
+  target: string
+  relation_type: string
+  compatibility_level?: string
+}
+
+export type KnowledgeGap = {
+  category: string
+  reason: string
+  detail?: string
+}
+
+export type RetrievalSnapshotBody = {
+  mode: KnowledgeMode
+  entries: KnowledgeEntry[]
+  relations: KnowledgeRelation[]
+  coverage_gaps: KnowledgeGap[]
+  required_categories?: string[]
+  truncated?: boolean
+}
+
+export type RetrievalSnapshotItem = {
+  id: string
+  stage_key: string
+  mode: string
+  algorithm_version: string
+  catalog_fingerprint: string
+  content_sha256: string
+  token_estimate: number
+  created_at: string
+  superseded_at: string | null
+  snapshot: RetrievalSnapshotBody
+}
+
+export type RunKnowledge = {
+  run_id: string
+  knowledge_mode: KnowledgeMode
+  snapshots: RetrievalSnapshotItem[]
 }
 
 export type RunAcceptedResponse = {
@@ -452,6 +507,8 @@ export type TechnologyChoice = {
   limitations: string[]
   alternatives: TechnologyAlternative[]
   compatibility_notes: string[]
+  source?: 'knowledge_base' | 'general_knowledge' | null
+  kb_slug?: string | null
 }
 
 export type TechnologySelectionResult = {
@@ -582,3 +639,166 @@ export type DevelopmentPlanResult = {
   estimates_assumptions: string[]
 }
 
+
+// --- Statistics (timeseries, stages, models) ---
+
+export type TimeseriesPoint = {
+  date: string
+  runs_total: number
+  runs_completed: number
+  runs_failed: number
+  requests: number
+  requests_without_cost: number
+  input_tokens: number | null
+  output_tokens: number | null
+  estimated_input_tokens: number | null
+  estimated_cost_usd: number | null
+}
+
+export type StatisticsTimeseries = {
+  range: StatisticsRange
+  bucket: 'day'
+  project_id: string | null
+  points: TimeseriesPoint[]
+}
+
+export type StageStat = {
+  stage_key: string
+  executions: number
+  completed: number
+  failed: number
+  average_duration_seconds: number | null
+}
+
+export type StatisticsStages = {
+  range: StatisticsRange
+  project_id: string | null
+  stages: StageStat[]
+}
+
+export type ModelStat = {
+  provider: string
+  model_identifier: string
+  display_name: string
+  requests: number
+  input_tokens: number | null
+  output_tokens: number | null
+  estimated_input_tokens: number
+  estimated_cost_usd: number | null
+  estimated_cost_status: 'estimated' | 'partial' | 'unknown'
+  requests_without_cost: number
+  fake_provider: boolean
+}
+
+export type StatisticsModels = {
+  range: StatisticsRange
+  project_id: string | null
+  models: ModelStat[]
+}
+
+// --- System ---
+
+export type SystemStageInfo = {
+  stage_key: string
+  name: string
+  substages: string[]
+  dependencies: string[]
+}
+
+export type SystemInfo = {
+  name: string
+  version: string
+  environment: string
+  llm_provider: string
+  llm_model: string
+  approval_mode_default: string
+  database_revision: string | null
+  access_token_ttl_minutes: number
+  refresh_token_ttl_days: number
+  stages: SystemStageInfo[]
+  execution: Record<string, string>
+}
+
+// --- Knowledge Base catalog ---
+
+export type KnowledgeCategory = {
+  id: string
+  name: string
+  description: string | null
+  parent_category_id: string | null
+  technology_count: number
+}
+
+export type TechnologySummary = {
+  id: string
+  slug: string
+  name: string
+  category_id: string
+  category_name: string
+  technology_type: string
+  description: string
+  license_type: string | null
+  development_complexity: string | null
+  info_status: string
+  last_verified_at: string | null
+  source_url: string | null
+  aliases: string[]
+}
+
+export type TechnologyVersion = {
+  version_number: string
+  release_date: string | null
+  end_of_support_date: string | null
+  is_recommended: boolean
+  is_deprecated: boolean
+  last_verified_at: string | null
+  source_url: string | null
+}
+
+export type TechnologyDocumentation = {
+  document_type: string
+  title: string
+  url: string
+  description: string | null
+  last_verified_at: string | null
+}
+
+export type TechnologyRelation = {
+  direction: 'outgoing' | 'incoming'
+  relation_type: string
+  compatibility_level: string | null
+  description: string | null
+  source_url: string | null
+  constraints: Record<string, unknown>
+  technology: { slug: string; name: string }
+}
+
+export type TechnologyDetail = TechnologySummary & {
+  use_cases: unknown[]
+  features: unknown[]
+  advantages: unknown[]
+  disadvantages: unknown[]
+  limitations: unknown[]
+  performance_info: Record<string, unknown>
+  scalability_info: Record<string, unknown>
+  hardware_requirements: Record<string, unknown>
+  versions: TechnologyVersion[]
+  documentation: TechnologyDocumentation[]
+  relations: TechnologyRelation[]
+  created_at: string
+  updated_at: string
+}
+
+export type TechnologyList = {
+  total: number
+  items: TechnologySummary[]
+}
+
+export type TechnologyQuery = {
+  q?: string
+  categoryId?: string
+  technologyType?: string
+  complexity?: string
+  limit: number
+  offset: number
+}

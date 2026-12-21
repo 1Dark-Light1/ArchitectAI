@@ -130,6 +130,14 @@ export function useRunResults(
   })
 }
 
+export function useRunKnowledge(runId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.runKnowledge(runId ?? ''),
+    queryFn: () => runsApi.getRunKnowledge(runId as string),
+    enabled: Boolean(runId) && enabled,
+  })
+}
+
 export function useRunEvents(
   runId: string | undefined,
   limit: number,
