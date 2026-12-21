@@ -1,0 +1,29 @@
+{
+ "running_total_usd": 0.021853,
+ "done": {
+  "A1": {
+   "status": "completed",
+   "cost_usd": 0.0028884
+  },
+  "B1": {
+   "status": "completed",
+   "cost_usd": 0.004368
+  },
+  "A2": {
+   "status": "completed",
+   "cost_usd": 0.0025875
+  },
+  "B2": {
+   "status": "completed",
+   "cost_usd": 0.0037825
+  },
+  "A3": {
+   "status": "completed",
+   "cost_usd": 0.0026559
+  },
+  "B3": {
+   "status": "completed",
+   "cost_usd": 0.0031865
+  }
+ }
+}

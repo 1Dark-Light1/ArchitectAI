@@ -1,0 +1,567 @@
+{
+ "label": "B1",
+ "mode": "retrieval",
+ "started_at": "2026-12-19T21:35:06.320086+00:00",
+ "model": "gpt-6-luna",
+ "provider": "real",
+ "retrieval_algorithm": "kb-retrieval-2",
+ "snapshot_sha256": "fcf29a40a99c0e5776c3656538256e28c40c3f10022b74eb3bbbebee50998fb7",
+ "stage1_input": "stage1_input.json",
+ "status": "completed",
+ "duration_seconds": 19.56,
+ "requests": [
+  {
+   "substage": "analysis",
+   "attempt": 1,
+   "status": "succeeded",
+   "incomplete_reason": null,
+   "input_tokens": 5594,
+   "output_tokens": 544,
+   "estimated_input_tokens": 5600,
+   "cost_usd": 0.0008314
+  },
+  {
+   "substage": "generation",
+   "attempt": 1,
+   "status": "succeeded",
+   "incomplete_reason": null,
+   "input_tokens": 6119,
+   "output_tokens": 2923,
+   "estimated_input_tokens": 6125,
+   "cost_usd": 0.0020734
+  },
+  {
+   "substage": "validation",
+   "attempt": 1,
+   "status": "succeeded",
+   "incomplete_reason": null,
+   "input_tokens": 7842,
+   "output_tokens": 1358,
+   "estimated_input_tokens": 7848,
+   "cost_usd": 0.0014632
+  }
+ ],
+ "attempts": [
+  {
+   "substage": "analysis",
+   "attempt": 1,
+   "events": [
+    "started",
+    "provider_call_started",
+    "response_received",
+    "succeeded"
+   ],
+   "raw_response": "{\n  \"summary\": \"The project is a web-based application for students that supports event creation and registration, communication with event organizers, notifications, and personal calendar management. The description provides no technology preferences or non-functional requirements, so it does not justify a specific technology choice at this analysis stage.\",\n  \"relevant_requirements\": [\n    \"Users can create events.\",\n    \"Users can register for events.\",\n    \"Users can communicate with event organizers.\",\n    \"Users can receive notifications.\",\n    \"Users can manage their personal calendars.\"\n  ],\n  \"constraints\": [\n    \"The application is web-based.\",\n    \"Students are the intended users.\"\n  ],\n  \"missing_information\": [\n    \"Technology preferences, deployment environment, budget, and timeline.\",\n    \"Performance, scalability, availability, accessibility, localization, privacy, and security requirements.\",\n    \"Whether student status must be verified and whether event creation is restricted by role.\",\n    \"Event details, registration rules, capacity limits, and cancellation behavior.\",\n    \"Communication channels and notification types.\",\n    \"Whether calendar sharing or external calendar integration is required.\",\n    \"The intended roles and permissions of event organizers.\"\n  ],\n  \"assumptions\": [\n    \"The listed capabilities describe intended scope, but their detailed behavior and interactions are unspecified.\",\n    \"Event organizers are users of the application, but their relationship to student users and their permissions are unspecified.\",\n    \"The supplied technology catalog has broad category coverage but does not single out a technology for this project; its entries are marked DRAFT.\"\n  ],\n  \"relevant_previous_stage_ids\": [\n    \"project_analysis\"\n  ]\n}",
+   "usage": {
+    "stage_id": "technology_selection",
+    "substage": "analysis",
+    "attempt_number": 1,
+    "model_identifier": "gpt-6-luna",
+    "request_status": "succeeded",
+    "request_sent": true,
+    "response_status": "completed",
+    "incomplete_reason": null,
+    "estimated_input_tokens": 5600,
+    "effective_input_limit": 10000,
+    "configured_input_limit": 10000,
+    "input_budget_expanded": false,
+    "token_count_method": "tiktoken-o200k_base-approximation:gpt-6-luna",
+    "actual_input_tokens": 5594,
+    "actual_output_tokens": 544,
+    "actual_total_tokens": 6138,
+    "actual_cached_input_tokens": 0,
+    "estimated_cost_usd": 0.0008314,
+    "request_duration_seconds": 3.06152389998897,
+    "rejection_reason": null,
+    "provider": "openai",
+    "model_context_limit": 1050000,
+    "server_context_limit": null,
+    "provider_input_limit": null,
+    "provider_output_limit": 128000,
+    "configured_context_limit": 1050000,
+    "effective_context_limit": 1050000,
+    "reserved_output_tokens": 1000,
+    "safety_margin_tokens": 8192,
+    "available_input_tokens": 10000,
+    "counting_status": "approximate",
+    "context_reduction_attempts": 0,
+    "final_request_status": "succeeded"
+   },
+   "error": null,
+   "duration_seconds": 3.0641219999815803
+  },
+  {
+   "substage": "generation",
+   "attempt": 1,
+   "events": [
+    "started",
+    "provider_call_started",
+    "response_received",
+    "succeeded"
+   ],
+   "raw_response": "{\n  \"technologies\": [\n    {\n      \"category\": \"Frontend\",\n      \"recommended\": \"React\",\n      \"description\": \"A library for building component-based user interfaces.\",\n      \"rationale\": \"It is a reasonable provisional choice for the web interface where students create and register for events and manage calendars. The requirements do not distinguish React from other frontend options, so this is not a uniquely indicated choice.\",\n      \"advantages\": [\n        \"Reusable component model for the user interface.\",\n        \"Large ecosystem and community.\",\n        \"Supports TypeScript.\"\n      ],\n      \"disadvantages\": [\n        \"Needs additional libraries for routing and data fetching.\",\n        \"Its ecosystem changes frequently.\"\n      ],\n      \"limitations\": [\n        \"It is a view library rather than a full framework.\"\n      ],\n      \"alternatives\": [\n        {\n          \"name\": \"Vue\",\n          \"advantages\": [\n            \"Gentle learning curve.\",\n            \"Official router and state libraries.\",\n            \"Single-file components.\"\n          ],\n          \"disadvantages\": [\n            \"Smaller job market than React in some regions.\",\n            \"Plugin quality varies.\"\n          ],\n          \"reason_not_selected\": \"The project description does not establish a preference that favors Vue over React.\"\n        },\n        {\n          \"name\": \"Angular\",\n          \"advantages\": [\n            \"Full framework with routing, forms, and dependency injection.\",\n            \"Strong typing by default.\",\n            \"Opinionated structure.\"\n          ],\n          \"disadvantages\": [\n            \"Steeper learning curve.\",\n            \"More boilerplate than lighter libraries.\"\n          ],\n          \"reason_not_selected\": \"The project has no stated need for Angular's stronger conventions, and the catalog lists higher development complexity.\"\n        }\n      ],\n      \"compatibility_notes\": [\n        \"The catalog states that React supports TypeScript.\"\n      ],\n      \"source\": \"knowledge_base\",\n      \"kb_slug\": \"react\"\n    },\n    {\n      \"category\": \"Frontend language\",\n      \"recommended\": \"TypeScript\",\n      \"description\": \"A typed superset of JavaScript that compiles to plain JavaScript.\",\n      \"rationale\": \"It can be used with the recommended React interface. Its static typing and editor tooling are useful qualities for implementing the several related user-facing capabilities, although project scale and team preference are unknown.\",\n      \"advantages\": [\n        \"Static typing can catch errors early.\",\n        \"Works with the JavaScript ecosystem.\",\n        \"Strong editor tooling.\"\n      ],\n      \"disadvantages\": [\n        \"Adds a compile step.\",\n        \"Type definitions may be missing or outdated for some packages.\"\n      ],\n      \"limitations\": [\n        \"Types are erased at runtime, so input still needs runtime validation.\"\n      ],\n      \"alternatives\": [\n        {\n          \"name\": \"JavaScript\",\n          \"advantages\": [\n            \"Runs in every browser.\",\n            \"Very large ecosystem.\",\n            \"Can be used for both client and server code.\"\n          ],\n          \"disadvantages\": [\n            \"Dynamic typing can make large codebases harder to maintain.\",\n            \"Inconsistent legacy behavior.\"\n          ],\n          \"reason_not_selected\": \"TypeScript's static typing is a provisional maintainability preference; the requirements do not specify a language preference.\"\n        }\n      ],\n      \"compatibility_notes\": [\n        \"The catalog states that TypeScript compiles to JavaScript and that React supports TypeScript.\"\n      ],\n      \"source\": \"knowledge_base\",\n      \"kb_slug\": \"typescript\"\n    },\n    {\n      \"category\": \"Backend\",\n      \"recommended\": \"Django\",\n      \"description\": \"A high-level Python web framework with an ORM, admin, and authentication built in.\",\n      \"rationale\": \"The application has several data-backed capabilities, including event creation and registration. Django's built-in ORM, admin, and authentication may be useful for implementing such workflows, but the requirements do not specify account or organizer-permission behavior.\",\n      \"advantages\": [\n        \"Batteries included.\",\n        \"Mature ORM and migrations.\",\n        \"Built-in admin.\"\n      ],\n      \"disadvantages\": [\n        \"Monolithic conventions.\",\n        \"Async support is less central than in newer frameworks.\"\n      ],\n      \"limitations\": [\n        \"API-first projects usually add extra packages.\"\n      ],\n      \"alternatives\": [\n        {\n          \"name\": \"FastAPI\",\n          \"advantages\": [\n            \"Automatic OpenAPI documentation.\",\n            \"Pydantic validation.\",\n            \"Async support.\"\n          ],\n          \"disadvantages\": [\n            \"Smaller batteries-included scope than Django.\",\n            \"Younger ecosystem.\"\n          ],\n          \"reason_not_selected\": \"The project does not specify an API-first design or a need for async I/O; Django's included admin and ORM are a provisional fit for the described data-backed features.\"\n        },\n        {\n          \"name\": \"Flask\",\n          \"advantages\": [\n            \"Minimal and flexible.\",\n            \"Easy to learn.\"\n          ],\n          \"disadvantages\": [\n            \"Needs extensions for ORM, authentication, and validation.\",\n            \"Structure is left to the developer.\"\n          ],\n          \"reason_not_selected\": \"The described capabilities would require assembling more of the application structure and supporting facilities than Django includes.\"\n        }\n      ],\n      \"compatibility_notes\": [\n        \"The catalog states that Django is a Python framework.\",\n        \"The catalog states that Django supports PostgreSQL as a database backend.\"\n      ],\n      \"source\": \"knowledge_base\",\n      \"kb_slug\": \"django\"\n    },\n    {\n      \"category\": \"Backend language\",\n      \"recommended\": \"Python\",\n      \"description\": \"A high-level, dynamically typed general-purpose language with a large standard library.\",\n      \"rationale\": \"Python is the language required by the recommended Django backend, so selecting it keeps that backend recommendation coherent. No language preference is stated in the requirements.\",\n      \"advantages\": [\n        \"Readable syntax.\",\n        \"Very large ecosystem.\"\n      ],\n      \"disadvantages\": [\n        \"Slower raw execution than compiled languages.\",\n        \"The global interpreter lock limits CPU-bound threading.\"\n      ],\n      \"limitations\": [\n        \"Mobile and browser targets are not first-class.\"\n      ],\n      \"alternatives\": [],\n      \"compatibility_notes\": [\n        \"The catalog states that Django is a Python framework.\"\n      ],\n      \"source\": \"knowledge_base\",\n      \"kb_slug\": \"python\"\n    },\n    {\n      \"category\": \"Database\",\n      \"recommended\": \"PostgreSQL\",\n      \"description\": \"An open-source object-relational database system with strong SQL support.\",\n      \"rationale\": \"Event creation, registration, and personal calendar management suggest related application records, for which a relational database is a reasonable provisional choice. The project description does not specify scale or database preferences.\",\n      \"advantages\": [\n        \"ACID transactions.\",\n        \"Rich types and JSONB.\",\n        \"Extensible.\"\n      ],\n      \"disadvantages\": [\n        \"Needs tuning at scale.\",\n        \"Horizontal scaling is not built in.\"\n      ],\n      \"limitations\": [\n        \"Single-node write scaling.\"\n      ],\n      \"alternatives\": [\n        {\n          \"name\": \"MySQL\",\n          \"advantages\": [\n            \"Mature and widely supported.\",\n            \"Good tooling and hosting availability.\"\n          ],\n          \"disadvantages\": [\n            \"Fewer advanced SQL features than some alternatives.\",\n            \"Behavior differs between storage engines and modes.\"\n          ],\n          \"reason_not_selected\": \"The catalog lists PostgreSQL and MySQL as alternatives, and the project requirements do not provide a basis for preferring MySQL.\"\n        },\n        {\n          \"name\": \"SQLite\",\n          \"advantages\": [\n            \"No server to run.\",\n            \"Zero configuration.\",\n            \"Small footprint.\"\n          ],\n          \"disadvantages\": [\n            \"Limited concurrent writes.\",\n            \"No built-in network access.\"\n          ],\n          \"reason_not_selected\": \"The catalog describes SQLite as suited to local and embedded storage, prototypes, and tests; the requirements do not establish that deployment context.\"\n        }\n      ],\n      \"compatibility_notes\": [\n        \"The catalog states that Django supports PostgreSQL as a database backend.\"\n      ],\n      \"source\": \"knowledge_base\",\n      \"kb_slug\": \"postgresql\"\n    }\n  ],\n  \"overall_justification\": \"This is a provisional web-application stack: React and TypeScript for the interface, Django and its required Python language for the backend, and PostgreSQL for relational data. The supplied requirements establish the web context and core capabilities but do not specify technology preferences, deployment, non-functional needs, notification channels, or external calendar integration, so they do not uniquely determine these choices. Relevant catalog entries are marked DRAFT; recommendations should be revisited when those details and team or deployment constraints are known. No dedicated technology for messaging, notifications, or external calendar integration is selected because their behavior and integration needs are unspecified.\"\n}",
+   "usage": {
+    "stage_id": "technology_selection",
+    "substage": "generation",
+    "attempt_number": 1,
+    "model_identifier": "gpt-6-luna",
+    "request_status": "succeeded",
+    "request_sent": true,
+    "response_status": "completed",
+    "incomplete_reason": null,
+    "estimated_input_tokens": 6125,
+    "effective_input_limit": 12000,
+    "configured_input_limit": 12000,
+    "input_budget_expanded": false,
+    "token_count_method": "tiktoken-o200k_base-approximation:gpt-6-luna",
+    "actual_input_tokens": 6119,
+    "actual_output_tokens": 2923,
+    "actual_total_tokens": 9042,
+    "actual_cached_input_tokens": 0,
+    "estimated_cost_usd": 0.0020734,
+    "request_duration_seconds": 10.766079900000477,
+    "rejection_reason": null,
+    "provider": "openai",
+    "model_context_limit": 1050000,
+    "server_context_limit": null,
+    "provider_input_limit": null,
+    "provider_output_limit": 128000,
+    "configured_context_limit": 1050000,
+    "effective_context_limit": 1050000,
+    "reserved_output_tokens": 4000,
+    "safety_margin_tokens": 8192,
+    "available_input_tokens": 12000,
+    "counting_status": "approximate",
+    "context_reduction_attempts": 0,
+    "final_request_status": "succeeded"
+   },
+   "error": null,
+   "duration_seconds": 10.76968119997764
+  },
+  {
+   "substage": "validation",
+   "attempt": 1,
+   "events": [
+    "started",
+    "provider_call_started",
+    "response_received",
+    "succeeded"
+   ],
+   "raw_response": "{\n  \"summary\": \"The proposed stack is coherent with the web-application scope and is presented as provisional rather than uniquely determined. The result acknowledges important unknowns and that catalog entries are DRAFT. One non-blocking completeness gap is that Python has no relevant catalog alternative listed.\",\n  \"checks\": [\n    {\n      \"area\": \"completeness\",\n      \"status\": \"issue_found\",\n      \"details\": \"The selected technologies include rationale and alternatives, but the Python entry has an empty alternatives list; relevant alternative backend-language options could be noted.\"\n    },\n    {\n      \"area\": \"requirements\",\n      \"status\": \"clear\",\n      \"details\": \"The recommendations fit the web context and are related to the requested event, registration, communication, notification, and calendar capabilities. The result does not claim that these choices are uniquely required.\"\n    },\n    {\n      \"area\": \"internal_consistency\",\n      \"status\": \"clear\",\n      \"details\": \"The React and TypeScript recommendations are presented as compatible, Django is paired with its required Python language, and PostgreSQL is described as supported by Django in the supplied catalog.\"\n    },\n    {\n      \"area\": \"assumptions\",\n      \"status\": \"clear\",\n      \"details\": \"The result identifies the stack as provisional and notes that technology preferences, deployment, non-functional requirements, notification channels, and calendar integration needs are unspecified.\"\n    },\n    {\n      \"area\": \"previous_stage_consistency\",\n      \"status\": \"clear\",\n      \"details\": \"The result is consistent with the project analysis: the application is web-based, the catalog does not single out a technology, and the catalog entries are marked DRAFT.\"\n    }\n  ],\n  \"findings\": [\n    {\n      \"category\": \"completeness\",\n      \"severity\": \"non_blocking\",\n      \"description\": \"Consider listing relevant catalog alternatives for the backend language choice, or explain why Python is the only language considered given the provisional Django recommendation.\"\n    },\n    {\n      \"category\": \"other\",\n      \"severity\": \"informational\",\n      \"description\": \"The catalog entries used to support these recommendations are marked DRAFT, so their information is unreviewed and the choices should remain provisional.\"\n    }\n  ],\n  \"unresolved_warnings\": [\n    \"The selected technologies are not uniquely indicated by the project description; technology preferences, deployment environment, and non-functional requirements remain unspecified.\",\n    \"Catalog evidence is limited by broad category coverage and DRAFT entries.\"\n  ],\n  \"unresolved_assumptions\": [\n    \"React, TypeScript, Django, Python, and PostgreSQL are provisional choices in the absence of stated technology or team preferences.\",\n    \"The relational-data rationale assumes event and calendar capabilities will involve related application records; detailed data and workflow requirements are unspecified.\"\n  ]\n}",
+   "usage": {
+    "stage_id": "technology_selection",
+    "substage": "validation",
+    "attempt_number": 1,
+    "model_identifier": "gpt-6-luna",
+    "request_status": "succeeded",
+    "request_sent": true,
+    "response_status": "completed",
+    "incomplete_reason": null,
+    "estimated_input_tokens": 7848,
+    "effective_input_limit": 14000,
+    "configured_input_limit": 14000,
+    "input_budget_expanded": false,
+    "token_count_method": "tiktoken-o200k_base-approximation:gpt-6-luna",
+    "actual_input_tokens": 7842,
+    "actual_output_tokens": 1358,
+    "actual_total_tokens": 9200,
+    "actual_cached_input_tokens": 0,
+    "estimated_cost_usd": 0.0014632,
+    "request_duration_seconds": 5.721604599995771,
+    "rejection_reason": null,
+    "provider": "openai",
+    "model_context_limit": 1050000,
+    "server_context_limit": null,
+    "provider_input_limit": null,
+    "provider_output_limit": 128000,
+    "configured_context_limit": 1050000,
+    "effective_context_limit": 1050000,
+    "reserved_output_tokens": 1800,
+    "safety_margin_tokens": 8192,
+    "available_input_tokens": 14000,
+    "counting_status": "approximate",
+    "context_reduction_attempts": 0,
+    "final_request_status": "succeeded"
+   },
+   "error": null,
+   "duration_seconds": 5.725811800017254
+  }
+ ],
+ "usage_totals": {
+  "requests": 3,
+  "input_tokens": 19555,
+  "output_tokens": 4825,
+  "cost_usd": 0.004368,
+  "retries": 0
+ },
+ "validation_outcome": "passed",
+ "stage_result": {
+  "stage_id": "technology_selection",
+  "stage_name": "Technology Selection",
+  "status": "completed",
+  "validation_outcome": "passed",
+  "version": 1,
+  "created_at": "2026-12-19T21:35:25.880046Z",
+  "updated_at": "2026-12-19T21:35:25.880046Z",
+  "input_summary": "I want to create a web application for students where users can create events, register for events, communicate with organizers, receive notifications and manage their personal calendars.",
+  "analysis": {
+   "summary": "The project is a web-based application for students that supports event creation and registration, communication with event organizers, notifications, and personal calendar management. The description provides no technology preferences or non-functional requirements, so it does not justify a specific technology choice at this analysis stage.",
+   "relevant_requirements": [
+    "Users can create events.",
+    "Users can register for events.",
+    "Users can communicate with event organizers.",
+    "Users can receive notifications.",
+    "Users can manage their personal calendars."
+   ],
+   "constraints": [
+    "The application is web-based.",
+    "Students are the intended users."
+   ],
+   "missing_information": [
+    "Technology preferences, deployment environment, budget, and timeline.",
+    "Performance, scalability, availability, accessibility, localization, privacy, and security requirements.",
+    "Whether student status must be verified and whether event creation is restricted by role.",
+    "Event details, registration rules, capacity limits, and cancellation behavior.",
+    "Communication channels and notification types.",
+    "Whether calendar sharing or external calendar integration is required.",
+    "The intended roles and permissions of event organizers."
+   ],
+   "assumptions": [
+    "The listed capabilities describe intended scope, but their detailed behavior and interactions are unspecified.",
+    "Event organizers are users of the application, but their relationship to student users and their permissions are unspecified.",
+    "The supplied technology catalog has broad category coverage but does not single out a technology for this project; its entries are marked DRAFT."
+   ],
+   "relevant_previous_stage_ids": [
+    "project_analysis"
+   ]
+  },
+  "generated_result": {
+   "technologies": [
+    {
+     "category": "Frontend",
+     "recommended": "React",
+     "description": "A library for building component-based user interfaces.",
+     "rationale": "It is a reasonable provisional choice for the web interface where students create and register for events and manage calendars. The requirements do not distinguish React from other frontend options, so this is not a uniquely indicated choice.",
+     "advantages": [
+      "Reusable component model for the user interface.",
+      "Large ecosystem and community.",
+      "Supports TypeScript."
+     ],
+     "disadvantages": [
+      "Needs additional libraries for routing and data fetching.",
+      "Its ecosystem changes frequently."
+     ],
+     "limitations": [
+      "It is a view library rather than a full framework."
+     ],
+     "alternatives": [
+      {
+       "name": "Vue",
+       "advantages": [
+        "Gentle learning curve.",
+        "Official router and state libraries.",
+        "Single-file components."
+       ],
+       "disadvantages": [
+        "Smaller job market than React in some regions.",
+        "Plugin quality varies."
+       ],
+       "reason_not_selected": "The project description does not establish a preference that favors Vue over React."
+      },
+      {
+       "name": "Angular",
+       "advantages": [
+        "Full framework with routing, forms, and dependency injection.",
+        "Strong typing by default.",
+        "Opinionated structure."
+       ],
+       "disadvantages": [
+        "Steeper learning curve.",
+        "More boilerplate than lighter libraries."
+       ],
+       "reason_not_selected": "The project has no stated need for Angular's stronger conventions, and the catalog lists higher development complexity."
+      }
+     ],
+     "compatibility_notes": [
+      "The catalog states that React supports TypeScript."
+     ],
+     "source": "knowledge_base",
+     "kb_slug": "react"
+    },
+    {
+     "category": "Frontend language",
+     "recommended": "TypeScript",
+     "description": "A typed superset of JavaScript that compiles to plain JavaScript.",
+     "rationale": "It can be used with the recommended React interface. Its static typing and editor tooling are useful qualities for implementing the several related user-facing capabilities, although project scale and team preference are unknown.",
+     "advantages": [
+      "Static typing can catch errors early.",
+      "Works with the JavaScript ecosystem.",
+      "Strong editor tooling."
+     ],
+     "disadvantages": [
+      "Adds a compile step.",
+      "Type definitions may be missing or outdated for some packages."
+     ],
+     "limitations": [
+      "Types are erased at runtime, so input still needs runtime validation."
+     ],
+     "alternatives": [
+      {
+       "name": "JavaScript",
+       "advantages": [
+        "Runs in every browser.",
+        "Very large ecosystem.",
+        "Can be used for both client and server code."
+       ],
+       "disadvantages": [
+        "Dynamic typing can make large codebases harder to maintain.",
+        "Inconsistent legacy behavior."
+       ],
+       "reason_not_selected": "TypeScript's static typing is a provisional maintainability preference; the requirements do not specify a language preference."
+      }
+     ],
+     "compatibility_notes": [
+      "The catalog states that TypeScript compiles to JavaScript and that React supports TypeScript."
+     ],
+     "source": "knowledge_base",
+     "kb_slug": "typescript"
+    },
+    {
+     "category": "Backend",
+     "recommended": "Django",
+     "description": "A high-level Python web framework with an ORM, admin, and authentication built in.",
+     "rationale": "The application has several data-backed capabilities, including event creation and registration. Django's built-in ORM, admin, and authentication may be useful for implementing such workflows, but the requirements do not specify account or organizer-permission behavior.",
+     "advantages": [
+      "Batteries included.",
+      "Mature ORM and migrations.",
+      "Built-in admin."
+     ],
+     "disadvantages": [
+      "Monolithic conventions.",
+      "Async support is less central than in newer frameworks."
+     ],
+     "limitations": [
+      "API-first projects usually add extra packages."
+     ],
+     "alternatives": [
+      {
+       "name": "FastAPI",
+       "advantages": [
+        "Automatic OpenAPI documentation.",
+        "Pydantic validation.",
+        "Async support."
+       ],
+       "disadvantages": [
+        "Smaller batteries-included scope than Django.",
+        "Younger ecosystem."
+       ],
+       "reason_not_selected": "The project does not specify an API-first design or a need for async I/O; Django's included admin and ORM are a provisional fit for the described data-backed features."
+      },
+      {
+       "name": "Flask",
+       "advantages": [
+        "Minimal and flexible.",
+        "Easy to learn."
+       ],
+       "disadvantages": [
+        "Needs extensions for ORM, authentication, and validation.",
+        "Structure is left to the developer."
+       ],
+       "reason_not_selected": "The described capabilities would require assembling more of the application structure and supporting facilities than Django includes."
+      }
+     ],
+     "compatibility_notes": [
+      "The catalog states that Django is a Python framework.",
+      "The catalog states that Django supports PostgreSQL as a database backend."
+     ],
+     "source": "knowledge_base",
+     "kb_slug": "django"
+    },
+    {
+     "category": "Backend language",
+     "recommended": "Python",
+     "description": "A high-level, dynamically typed general-purpose language with a large standard library.",
+     "rationale": "Python is the language required by the recommended Django backend, so selecting it keeps that backend recommendation coherent. No language preference is stated in the requirements.",
+     "advantages": [
+      "Readable syntax.",
+      "Very large ecosystem."
+     ],
+     "disadvantages": [
+      "Slower raw execution than compiled languages.",
+      "The global interpreter lock limits CPU-bound threading."
+     ],
+     "limitations": [
+      "Mobile and browser targets are not first-class."
+     ],
+     "alternatives": [],
+     "compatibility_notes": [
+      "The catalog states that Django is a Python framework."
+     ],
+     "source": "knowledge_base",
+     "kb_slug": "python"
+    },
+    {
+     "category": "Database",
+     "recommended": "PostgreSQL",
+     "description": "An open-source object-relational database system with strong SQL support.",
+     "rationale": "Event creation, registration, and personal calendar management suggest related application records, for which a relational database is a reasonable provisional choice. The project description does not specify scale or database preferences.",
+     "advantages": [
+      "ACID transactions.",
+      "Rich types and JSONB.",
+      "Extensible."
+     ],
+     "disadvantages": [
+      "Needs tuning at scale.",
+      "Horizontal scaling is not built in."
+     ],
+     "limitations": [
+      "Single-node write scaling."
+     ],
+     "alternatives": [
+      {
+       "name": "MySQL",
+       "advantages": [
+        "Mature and widely supported.",
+        "Good tooling and hosting availability."
+       ],
+       "disadvantages": [
+        "Fewer advanced SQL features than some alternatives.",
+        "Behavior differs between storage engines and modes."
+       ],
+       "reason_not_selected": "The catalog lists PostgreSQL and MySQL as alternatives, and the project requirements do not provide a basis for preferring MySQL."
+      },
+      {
+       "name": "SQLite",
+       "advantages": [
+        "No server to run.",
+        "Zero configuration.",
+        "Small footprint."
+       ],
+       "disadvantages": [
+        "Limited concurrent writes.",
+        "No built-in network access."
+       ],
+       "reason_not_selected": "The catalog describes SQLite as suited to local and embedded storage, prototypes, and tests; the requirements do not establish that deployment context."
+      }
+     ],
+     "compatibility_notes": [
+      "The catalog states that Django supports PostgreSQL as a database backend."
+     ],
+     "source": "knowledge_base",
+     "kb_slug": "postgresql"
+    }
+   ],
+   "overall_justification": "This is a provisional web-application stack: React and TypeScript for the interface, Django and its required Python language for the backend, and PostgreSQL for relational data. The supplied requirements establish the web context and core capabilities but do not specify technology preferences, deployment, non-functional needs, notification channels, or external calendar integration, so they do not uniquely determine these choices. Relevant catalog entries are marked DRAFT; recommendations should be revisited when those details and team or deployment constraints are known. No dedicated technology for messaging, notifications, or external calendar integration is selected because their behavior and integration needs are unspecified."
+  },
+  "validation": {
+   "summary": "The proposed stack is coherent with the web-application scope and is presented as provisional rather than uniquely determined. The result acknowledges important unknowns and that catalog entries are DRAFT. One non-blocking completeness gap is that Python has no relevant catalog alternative listed.",
+   "checks": [
+    {
+     "area": "completeness",
+     "status": "issue_found",
+     "details": "The selected technologies include rationale and alternatives, but the Python entry has an empty alternatives list; relevant alternative backend-language options could be noted."
+    },
+    {
+     "area": "requirements",
+     "status": "clear",
+     "details": "The recommendations fit the web context and are related to the requested event, registration, communication, notification, and calendar capabilities. The result does not claim that these choices are uniquely required."
+    },
+    {
+     "area": "internal_consistency",
+     "status": "clear",
+     "details": "The React and TypeScript recommendations are presented as compatible, Django is paired with its required Python language, and PostgreSQL is described as supported by Django in the supplied catalog."
+    },
+    {
+     "area": "assumptions",
+     "status": "clear",
+     "details": "The result identifies the stack as provisional and notes that technology preferences, deployment, non-functional requirements, notification channels, and calendar integration needs are unspecified."
+    },
+    {
+     "area": "previous_stage_consistency",
+     "status": "clear",
+     "details": "The result is consistent with the project analysis: the application is web-based, the catalog does not single out a technology, and the catalog entries are marked DRAFT."
+    }
+   ],
+   "findings": [
+    {
+     "category": "completeness",
+     "severity": "non_blocking",
+     "description": "Consider listing relevant catalog alternatives for the backend language choice, or explain why Python is the only language considered given the provisional Django recommendation.",
+     "related_requirement_ids": []
+    },
+    {
+     "category": "other",
+     "severity": "informational",
+     "description": "The catalog entries used to support these recommendations are marked DRAFT, so their information is unreviewed and the choices should remain provisional.",
+     "related_requirement_ids": []
+    }
+   ],
+   "unresolved_warnings": [
+    "The selected technologies are not uniquely indicated by the project description; technology preferences, deployment environment, and non-functional requirements remain unspecified.",
+    "Catalog evidence is limited by broad category coverage and DRAFT entries."
+   ],
+   "unresolved_assumptions": [
+    "React, TypeScript, Django, Python, and PostgreSQL are provisional choices in the absence of stated technology or team preferences.",
+    "The relational-data rationale assumes event and calendar capabilities will involve related application records; detailed data and workflow requirements are unspecified."
+   ],
+   "warnings": []
+  },
+  "assumptions": [
+   "The listed capabilities describe intended scope, but their detailed behavior and interactions are unspecified.",
+   "Event organizers are users of the application, but their relationship to student users and their permissions are unspecified.",
+   "The supplied technology catalog has broad category coverage but does not single out a technology for this project; its entries are marked DRAFT.",
+   "React, TypeScript, Django, Python, and PostgreSQL are provisional choices in the absence of stated technology or team preferences.",
+   "The relational-data rationale assumes event and calendar capabilities will involve related application records; detailed data and workflow requirements are unspecified."
+  ],
+  "warnings": [
+   "The selected technologies are not uniquely indicated by the project description; technology preferences, deployment environment, and non-functional requirements remain unspecified.",
+   "Catalog evidence is limited by broad category coverage and DRAFT entries."
+  ],
+  "errors": [],
+  "execution_metadata": {
+   "provider": "OpenAICompatibleProvider",
+   "substages": [
+    {
+     "name": "analysis",
+     "duration_seconds": 3.0641,
+     "attempts": []
+    },
+    {
+     "name": "generation",
+     "duration_seconds": 10.7697,
+     "attempts": []
+    },
+    {
+     "name": "validation",
+     "duration_seconds": 5.7259,
+     "attempts": []
+    }
+   ]
+  }
+ },
+ "findings": [
+  {
+   "category": "completeness",
+   "severity": "non_blocking",
+   "description": "Consider listing relevant catalog alternatives for the backend language choice, or explain why Python is the only language considered given the provisional Django recommendation.",
+   "related_requirement_ids": []
+  },
+  {
+   "category": "other",
+   "severity": "informational",
+   "description": "The catalog entries used to support these recommendations are marked DRAFT, so their information is unreviewed and the choices should remain provisional.",
+   "related_requirement_ids": []
+  }
+ ],
+ "warnings": [
+  "The selected technologies are not uniquely indicated by the project description; technology preferences, deployment environment, and non-functional requirements remain unspecified.",
+  "Catalog evidence is limited by broad category coverage and DRAFT entries."
+ ],
+ "assumptions": [
+  "The listed capabilities describe intended scope, but their detailed behavior and interactions are unspecified.",
+  "Event organizers are users of the application, but their relationship to student users and their permissions are unspecified.",
+  "The supplied technology catalog has broad category coverage but does not single out a technology for this project; its entries are marked DRAFT.",
+  "React, TypeScript, Django, Python, and PostgreSQL are provisional choices in the absence of stated technology or team preferences.",
+  "The relational-data rationale assumes event and calendar capabilities will involve related application records; detailed data and workflow requirements are unspecified."
+ ]
+}

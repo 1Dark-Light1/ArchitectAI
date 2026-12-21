@@ -1,0 +1,9 @@
+run,mode,category,severity,description,related_requirement_ids
+A1,baseline,other,non_blocking,"Persisted in-app messages and notifications are a provisional channel choice. Confirm the required communication channels, notification types, and delivery timing before implementation.","['req-functional-39d474f6ea27', 'req-functional-8690009fcc65']"
+A1,baseline,security,non_blocking,"Authentication, authorization, privacy, and security requirements remain unspecified, and the recommended stack does not select mechanisms for them. Resolve these needs before implementation.",[]
+B1,retrieval,completeness,non_blocking,"Consider listing relevant catalog alternatives for the backend language choice, or explain why Python is the only language considered given the provisional Django recommendation.",[]
+B1,retrieval,other,informational,"The catalog entries used to support these recommendations are marked DRAFT, so their information is unreviewed and the choices should remain provisional.",[]
+A2,baseline,other,non_blocking,"Confirm technology preferences and operational constraints before treating the provisional framework, database, and API recommendations as final.",[]
+B2,retrieval,other,non_blocking,"Confirm the provisional architecture and technology choices during design; the requirements do not prescribe a language, database model, or deployment approach.",[]
+A3,baseline,other,non_blocking,Confirm that persisted in-app notifications satisfy the intended notification capability; the source does not specify channels or delivery behavior.,['req-functional-8690009fcc65']
+B3,retrieval,other,informational,Treat the stack and relational-data rationale as provisional: the project description does not establish a preferred technology or data model.,[]

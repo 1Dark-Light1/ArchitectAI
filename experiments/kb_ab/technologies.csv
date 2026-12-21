@@ -1,0 +1,26 @@
+run,mode,category,recommended,source,kb_slug,alternatives
+A1,baseline,Web client,React with TypeScript,,,Vue with TypeScript; Angular with TypeScript
+A1,baseline,Application backend,Node.js with TypeScript and Express,,,Django with Python; NestJS with Node.js and TypeScript
+A1,baseline,Database,PostgreSQL,,,MySQL; MongoDB
+A1,baseline,Application API and initial communication,HTTP/JSON REST API with persisted in-app messages and notifications,,,WebSockets for real-time communication; Server-Sent Events for server-to-client updates
+B1,retrieval,Frontend,React,knowledge_base,react,Vue; Angular
+B1,retrieval,Frontend language,TypeScript,knowledge_base,typescript,JavaScript
+B1,retrieval,Backend,Django,knowledge_base,django,FastAPI; Flask
+B1,retrieval,Backend language,Python,knowledge_base,python,
+B1,retrieval,Database,PostgreSQL,knowledge_base,postgresql,MySQL; SQLite
+A2,baseline,Web frontend,React with TypeScript,,,Vue with TypeScript; Server-rendered templates
+A2,baseline,Backend application,Node.js with NestJS and TypeScript,,,Django with Python; Express with Node.js and TypeScript
+A2,baseline,Primary relational database,PostgreSQL,,,MySQL; SQLite
+A2,baseline,Application API and interactive updates,REST API over HTTPS as the baseline; add WebSocket support only if real-time behavior is required,,,GraphQL API; WebSocket-first communication
+B2,retrieval,Frontend,Next.js,knowledge_base,nextjs,React; Vue; Angular
+B2,retrieval,Backend,FastAPI,knowledge_base,fastapi,Django; Flask
+B2,retrieval,Database,PostgreSQL,knowledge_base,postgresql,MySQL; SQLite
+B2,retrieval,Frontend language,TypeScript,knowledge_base,typescript,JavaScript
+A3,baseline,Frontend,React with TypeScript,,,Vue with TypeScript; Server-rendered HTML with a template-based framework
+A3,baseline,Backend and API,"Node.js with TypeScript and Express, exposing HTTP APIs",,,Django with Python; NestJS with TypeScript
+A3,baseline,Data storage,PostgreSQL,,,MySQL; MongoDB
+A3,baseline,Notifications,"Persisted in-app notifications, with optional delivery-channel adapters after requirements are clarified",,,Email-only notifications through a selected provider; Push notifications
+B3,retrieval,Frontend framework,React,knowledge_base,react,Vue; Angular
+B3,retrieval,Frontend programming language,TypeScript,knowledge_base,typescript,JavaScript
+B3,retrieval,Backend framework,FastAPI,knowledge_base,fastapi,Django; Express
+B3,retrieval,Database,PostgreSQL,knowledge_base,postgresql,MySQL; SQLite
